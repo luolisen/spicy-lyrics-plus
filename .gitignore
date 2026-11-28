@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.DS_Store
+.env
+.env.*
+*.log
+*.ttml
+*.lrc
+*.krc
+*.yrc
+*.qrc
+stage2-evidence.json
+
+# Upstream-logo design draft and local-only review notes
+.local-review/

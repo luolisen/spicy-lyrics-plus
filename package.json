@@ -1,0 +1,39 @@
+{
+  "name": "spicy-lyrics-plus",
+  "version": "0.4.1-rc.1",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist/*.mjs",
+    "src/",
+    "scripts/",
+    "vendor/",
+    "docs/",
+    "assets/",
+    "SECURITY.md",
+    "README.zh-CN.md",
+    "README.zh-TW.md",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md",
+    "manage.sh",
+    "spicy-lyrics-cn-fallback.mjs",
+    "*.test.mjs",
+    "LICENSE",
+    "LICENSE-SCOPE.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test *.test.mjs"
+  },
+  "dependencies": {
+    "pako": "2.1.0",
+    "wanakana": "5.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  },
+  "license": "AGPL-3.0-only"
+}

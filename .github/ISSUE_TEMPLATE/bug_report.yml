@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a reproducible issue in Spicy Lyrics Plus
+title: "[Bug] "
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Include the OS, Spotify, Spicetify, Spicy Lyrics, and Plus versions.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Steps and expected behavior
+      description: Describe what you did, what happened, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized diagnostics
+      description: Include provider/status, a public track link only if comfortable, or a cropped screenshot. Remove account details, credentials, and lyric text. Send security concerns through the channel in SECURITY.md.

@@ -1,0 +1,22 @@
+name: Compatibility report
+description: Record a result for a Spotify, Spicetify, or Spicy Lyrics version
+title: "[Compatibility] "
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Exact versions and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Observed result
+      description: Specify whether original settings, lyrics rendering, the Dock toggle, and rollback were checked.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence
+      description: Include timestamps or UI status. Omit account information, lyrics, tokens, and local profile paths.

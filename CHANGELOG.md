@@ -1,0 +1,29 @@
+# Changelog
+
+## 0.4.1-rc.1
+
+- Bound JSON responses while reading and cancel oversized bodies.
+- Handle request and lookup failures inside the local helper.
+- Added three isolated regression checks. Desktop installation and extended playback verification remain pending.
+
+- Added English, Simplified Chinese and Traditional Chinese release documentation. Identified the public client version and project URL in LRCLIB requests.
+
+## 0.4.0
+
+- Prepared a separate local review archive, bilingual product documentation, original release artwork, and release audits. The 0.4.0 runtime stays unchanged.
+- Added a scoped, independently switchable localization layer for the original Spicy Lyrics 6.5.10 UI.
+- Shared the Spotify-following locale preference between the original Settings and the Plus diagnostics panel.
+- Added a bilingual settings index, supported-version reporting, and an in-memory list of unmatched UI strings.
+- Preserved the original lyrics and music metadata. Added live interface verification and a phase 3 rollback command.
+
+## 0.3.0
+
+- Renamed the project to Spicy Lyrics Plus. Existing extension identity, toggles, user picks and offsets migrate in place.
+- Added ten locale catalogs, live language selection, Spotify locale following and English fallback.
+- Added international title, artist and edition matching, per-track search aliases and credit cleanup for several languages.
+- Updated Quality first to upgrade from plain text to verified line-sync, with word-sync still preferred. Bundled QQ Music’s QRC decoder dependencies.
+- Added deterministic bundles, phase 2 rollback, bilingual documentation and a release allowlist.
+
+## Earlier stages
+
+The first stage added lyrics fallback and a Dock Like control. The second stage introduced recording validation, lyrics diagnostics, correction and calibration, and fixed the clipped Dock selection disc.

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Spicy Lyrics Plus</title>
+  <defs>
+    <linearGradient id="surface" x2=".86" y2="1">
+      <stop stop-color="#33295b"/>
+      <stop offset="1" stop-color="#151421"/>
+    </linearGradient>
+    <linearGradient id="wave" x2="1" y2="1">
+      <stop stop-color="#efe5ff"/>
+      <stop offset="1" stop-color="#b5a0ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="35" fill="url(#surface)"/>
+  <rect x="5" y="5" width="118" height="118" rx="34" fill="none" stroke="#bbaeff" stroke-opacity=".38" stroke-width="2"/>
+  <path d="M28 71h9l11-21 12 31 13-38 10 21h16" fill="none" stroke="url(#wave)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="91" cy="89" r="18" fill="#e1ff9f" stroke="#201a32" stroke-width="4"/>
+  <path d="M84 89h14m-7-7v14" fill="none" stroke="#211e2c" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

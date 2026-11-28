@@ -1,0 +1,1539 @@
+{
+  "version": "6.5.10",
+  "commit": "1c02f47cd64ed8c34bb76dd8ff00755db9d1d66f",
+  "strings": {
+    "(Bloom style only)": [
+      "src/components/ReactComponents/SettingsPanel/ExperimentsPanel.tsx"
+    ],
+    ". The release notes list everything that changed.": [
+      "src/components/ReactComponents/UpdateDialog.tsx"
+    ],
+    "1 setting": [
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "A Spicy Lyrics update is out": [
+      "src/utils/version/CheckForUpdates.tsx"
+    ],
+    "A joined word that lights up letter by letter follows each syllable's timing, slow on a long syllable and quick on a short one.": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "ACTIVE": [
+      "src/components/Utils/NPVLyrics.ts"
+    ],
+    "About": [
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "Advanced": [
+      "src/components/ReactComponents/SettingsPanel/AdvancedSection.tsx"
+    ],
+    "Album Artwork": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "All Words": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "All songs": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "An ad is playing": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "An unexpected error stopped the lyrics from loading. Try again, and if it keeps happening, copy the details and send them to us on Discord.": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "An update is out": [
+      "src/utils/version/CheckForUpdates.tsx"
+    ],
+    "Animated Background": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "Appearance": [
+      "src/components/ReactComponents/SettingsPanel/AppearanceSection.tsx"
+    ],
+    "Applies once to": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Apply to the current song only, until refresh": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Artist Image": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "Auto-scroll Unsynced Lyrics": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Autoplay": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Back": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Back to Local Lyrics DB": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Background": [
+      "src/utils/experiments.ts",
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "Background Vocal Pop-Out": [
+      "src/utils/experiments.ts"
+    ],
+    "Background changes crossfade in place, including switching styles in Settings, and Cover Colors use the cover's deeper tones, changing with the song instead of a second later. Image backgrounds keep their edges instead of being cropped. Disable to bring back the sliding image transition and the brighter Cover Colors.": [
+      "src/utils/experiments.ts"
+    ],
+    "Background vocal lines stay tucked away under their line until it's sung, then slide out from beneath it while the lines below make room, and tuck back in once both are done. Only applies with the Bloom renderer style. Disable to keep every background vocal line on screen at all times.": [
+      "src/utils/experiments.ts"
+    ],
+    "Basic": [
+      "src/components/ReactComponents/SettingsPanel/components.tsx"
+    ],
+    "Bloom scrolls the lyrics its own way.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Build": [
+      "src/components/ReactComponents/SettingsPanel/About.tsx"
+    ],
+    "Canvas": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Canvas NPV Background": [
+      "src/utils/experiments.ts"
+    ],
+    "Canvas Stage": [
+      "src/utils/experiments.ts"
+    ],
+    "Check the spelling, or try a shorter word.": [
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "Checking for changes": [
+      "src/components/ReactComponents/SettingsPanel/ExperimentsPanel.tsx"
+    ],
+    "Cinema View": [
+      "src/components/Pages/PageView.ts"
+    ],
+    "Clear": [
+      "src/components/Utils/QueueView.ts",
+      "src/components/ReactComponents/SettingsPanel/AdvancedSection.tsx"
+    ],
+    "Clear Queue": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Clear Queue?": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Clear Stored Lyrics": [
+      "src/components/ReactComponents/SettingsPanel/AdvancedSection.tsx"
+    ],
+    "Clear This Song's Cache": [
+      "src/components/ReactComponents/SettingsPanel/AdvancedSection.tsx"
+    ],
+    "Clear loaded TTML for the currently playing song": [
+      "src/components/ReactComponents/LyricsManager/index.tsx"
+    ],
+    "Clear search": [
+      "src/components/ReactComponents/SettingsPanel/components.tsx",
+      "src/components/ReactComponents/LyricsManager/components/SearchBar.tsx"
+    ],
+    "Clicking a line starts 300 ms before it, so Spotify's fade-in doesn't clip the first word. Best for rap and fast songs.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Close": [
+      "src/components/ReactComponents/UpdateDialog.tsx"
+    ],
+    "Close Page": [
+      "src/components/Pages/PageView.ts"
+    ],
+    "Close settings": [
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "Community lyrics": [
+      "src/utils/Lyrics/Applyer/Credits/ApplyIsByCommunity.tsx"
+    ],
+    "Confirm": [
+      "src/components/ReactComponents/LyricsManager/components/TrackRow.tsx"
+    ],
+    "Confirm delete": [
+      "src/components/ReactComponents/LyricsManager/components/TrackRow.tsx"
+    ],
+    "Copied": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Copies your setup to paste in #extension-bugs on our Discord.": [
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "Copy": [
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "Copy & open Discord": [
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "Copy Bug Report": [
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "Copy details": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Copy only": [
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "Copy your setup and post it in #extension-bugs on our Discord, with what went wrong. It tells us what we'd otherwise have to ask.": [
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "Could not retrieve TTML for this track.": [
+      "src/components/ReactComponents/LyricsManager/index.tsx"
+    ],
+    "Couldn't copy": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Couldn't load the queue": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Couldn't save your settings, so TTML Reviewer stayed off.": [
+      "src/utils/ttmlReviewer.ts"
+    ],
+    "Cover Art": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "Cover Colors": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "Credits Follow the Last Singer": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Currently playing": [
+      "src/components/ReactComponents/LyricsManager/components/TrackRow.tsx"
+    ],
+    "DORMANT": [
+      "src/components/Utils/NPVLyrics.ts"
+    ],
+    "Default": [
+      "src/components/ReactComponents/SettingsPanel/ExperimentsPanel.tsx"
+    ],
+    "Delete": [
+      "src/components/ReactComponents/LyricsManager/components/TrackRow.tsx"
+    ],
+    "Delete all saved lyrics. They are normally kept for up to 3 days.": [
+      "src/components/ReactComponents/SettingsPanel/AdvancedSection.tsx"
+    ],
+    "Details": [
+      "src/utils/version/CheckForUpdates.tsx"
+    ],
+    "Developer": [
+      "src/components/ReactComponents/SettingsPanel/AdvancedSection.tsx"
+    ],
+    "Developer Mode": [
+      "src/components/ReactComponents/SettingsPanel/AdvancedSection.tsx"
+    ],
+    "Disable Compact Mode": [
+      "src/components/Pages/PageView.ts"
+    ],
+    "Disable Romanization": [
+      "src/components/Pages/PageView.ts"
+    ],
+    "Download TTML": [
+      "src/components/ReactComponents/LyricsManager/components/TrackRow.tsx"
+    ],
+    "Drop a .ttml file or click to browse": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Drop the playing song's lyrics from memory only, so they load again.": [
+      "src/components/ReactComponents/SettingsPanel/AdvancedSection.tsx"
+    ],
+    "Drop to upload": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Duet Line Padding": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Dynamic (Kawarp)": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "Dynamic (Kawarp) swirls the cover art in time with the music. Artist Image uses the artist's header photo, or the cover when there isn't one. None (Transparent) leaves the page see-through, so whatever is behind it shows.": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "Early Scroll": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Early Scroll Time": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Enable Compact Mode": [
+      "src/components/Pages/PageView.ts"
+    ],
+    "Enable Romanization": [
+      "src/components/Pages/PageView.ts"
+    ],
+    "Error applying lyrics": [
+      "src/components/ReactComponents/LyricsManager/index.tsx",
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Error reading TTML file.": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Exit Expanded": [
+      "src/components/Utils/NPVLyrics.ts"
+    ],
+    "Expand Lyrics": [
+      "src/components/Utils/NPVLyrics.ts"
+    ],
+    "Experiments": [
+      "src/components/ReactComponents/SettingsPanel/ExperimentsSection.tsx"
+    ],
+    "Explain why a song has no lyrics. Off hides it in the lyrics page, Fullscreen and Popup Lyrics, leaving just the song info. Errors still show their notice.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Extra logging and debug tools.": [
+      "src/components/ReactComponents/SettingsPanel/AdvancedSection.tsx"
+    ],
+    "Fade Away Previous Lines": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Failed to parse TTML.": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Failed to remove entry.": [
+      "src/components/ReactComponents/LyricsManager/index.tsx"
+    ],
+    "Features still being shaped. Turn one off if you prefer how things worked before.": [
+      "src/components/ReactComponents/SettingsPanel/ExperimentsSection.tsx"
+    ],
+    "For “{track}” by {artist}.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "For “{track}”.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Forced off": [
+      "src/components/ReactComponents/SettingsPanel/ExperimentsPanel.tsx"
+    ],
+    "Forced on": [
+      "src/components/ReactComponents/SettingsPanel/ExperimentsPanel.tsx",
+      "src/components/ReactComponents/SettingsPanel/ReviewerSection.tsx"
+    ],
+    "Frame Rate": [
+      "src/components/ReactComponents/SettingsPanel/AppearanceSection.tsx"
+    ],
+    "Frames per second while the limit is on.": [
+      "src/components/ReactComponents/SettingsPanel/AppearanceSection.tsx"
+    ],
+    "Full": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Fullscreen": [
+      "src/components/Pages/PageView.ts"
+    ],
+    "Get help on Discord": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Glide from line to line instead of jumping.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Got a Bug?": [
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "Grouped View Controls": [
+      "src/utils/experiments.ts"
+    ],
+    "Held Words": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Hide Lyrics": [
+      "src/components/Utils/NPVLyrics.ts"
+    ],
+    "Hide Spotify's Lyrics Button": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Hide When a Song Has No Lyrics": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Hide lines that have already been sung in Fullscreen and Cinema View.": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Highlight on Hover": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Hold to see the lyrics behind the settings": [
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "Hovering or dragging the progress bar shows the time a click would seek to, and the volume bar shows the level it would set. Disable to hide these previews.": [
+      "src/utils/experiments.ts"
+    ],
+    "How far ahead of the line the scroll starts.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Ignored": [
+      "src/components/ReactComponents/SettingsPanel/ReviewerSection.tsx"
+    ],
+    "Image Blur": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "In Cinema View and fullscreen, Bloom lyrics grow with the screen instead of stopping at their usual size, so they read well from a distance on a big display. Small windows, the popup and compact mode keep the usual size. Disable to keep the usual size everywhere.": [
+      "src/utils/experiments.ts"
+    ],
+    "In Cinema View, when no Canvas is showing, the cover moves out toward the screen edge and the player sits under it, always on screen: the title and artist with the like button beside them, then the progress bar with its times, the playback controls and the volume bar. The view buttons line up in a column beside the cover instead of over it. Disable to keep the centered cover and title, with the controls that appear over the cover.": [
+      "src/utils/experiments.ts"
+    ],
+    "In Fullscreen and Cinema View, open the queue in place of the lyrics. It closes again on the next song with lyrics.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "In Queue": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "In compact fullscreen on a window taller than it is wide, the lyrics use nearly the full width, the cover header sits as far from the top as the lyrics are from the sides, the song title and artist sit beside the cover, level with its bottom edge, and are sized to the lyrics, and the cover grows on hover without covering them. Disable to bring back the regular compact layout.": [
+      "src/utils/experiments.ts"
+    ],
+    "In fullscreen and Cinema View, the last 30 seconds of a song show the next one in the queue (cover, title and artist) at the bottom of the lyrics. Disable to never show it.": [
+      "src/utils/experiments.ts"
+    ],
+    "Increased Line Spacing (Spring style only)": [
+      "src/utils/experiments.ts"
+    ],
+    "Indent each singer's lines toward their side, so duets read as two columns.": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Interface": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Japanese romaji is spelled the way romanized lyrics usually are: long vowels as written (kyou, toukyou, koohii), particles as said (wa, e, wo), endings kept on their word (yonde ita), gaps between words even where the syllables are joined, and a capital at the start of the line. Disable to bring back the previous spelling (kyō, tōkyō, o, one word per token).": [
+      "src/utils/experiments.ts"
+    ],
+    "Join Split Words": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Join here": [
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "Just once": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Keep Overlapping Lines": [
+      "src/utils/experiments.ts"
+    ],
+    "Keep Syllable Pace": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Keep the credits at the bottom of the lyrics while they scroll. No Writers pins the lyrics source and community line, Full pins the songwriters too.": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Keep the media box from resizing while Forced Compact Mode is on.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Larger Cinema View": [
+      "src/components/ReactComponents/SettingsPanel/ExperimentsPanel.tsx"
+    ],
+    "Larger Cinema View Lyrics (Bloom style only)": [
+      "src/utils/experiments.ts"
+    ],
+    "Left": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Let lyrics open in a floating window.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Let motion artwork fill the Canvas Stage, cropped to fit since it's square. Off keeps it on the cover in the NowBar.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Limit Frame Rate": [
+      "src/components/ReactComponents/SettingsPanel/AppearanceSection.tsx"
+    ],
+    "Lines": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Loading Lyrics": [
+      "src/utils/Lyrics/LyricsSkeleton.ts"
+    ],
+    "Local Lyrics DB": [
+      "src/utils/openLyricsDBPanel.tsx"
+    ],
+    "Lock Media Box in Compact Mode": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Locked while TTML Reviewer is on.": [
+      "src/utils/ttmlReviewer.ts"
+    ],
+    "Lots of songs were requested in a short time, so we're holding off for a moment. Wait a few seconds and try again.": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Lyrics": [
+      "src/utils/experiments.ts",
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Lyrics Cache": [
+      "src/components/ReactComponents/SettingsPanel/AdvancedSection.tsx"
+    ],
+    "Lyrics Card": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Lyrics Loading Skeleton": [
+      "src/utils/experiments.ts"
+    ],
+    "Lyrics Manager": [
+      "src/components/Pages/PageView.ts"
+    ],
+    "Lyrics Parsed and Applied!": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Lyrics Size": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Lyrics View": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx",
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Lyrics are temporarily unavailable": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Lyrics aren't available with the DJ": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Lyrics come back when a song is playing.": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Lyrics for the current song, couldn't be removed from all available caches. Check the console for more info.": [
+      "src/utils/LyricsCacheTools.ts"
+    ],
+    "Lyrics for the current song, couldn't be removed from the internal state. Check the console for more info.": [
+      "src/utils/LyricsCacheTools.ts"
+    ],
+    "Lyrics for the current song, have been removed from available all caches": [
+      "src/utils/LyricsCacheTools.ts"
+    ],
+    "Lyrics for the current song, have been removed from the internal state successfully": [
+      "src/utils/LyricsCacheTools.ts"
+    ],
+    "Lyrics need an internet connection the first time you play a song. Songs you've played recently still have theirs saved. Reconnect and try again.": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Lyrics only work on regular audio tracks for now. Switch this song to its audio version to see them.": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Made by": [
+      "src/utils/Lyrics/Applyer/Credits/ApplyIsByCommunity.tsx"
+    ],
+    "Makes the lyrics bigger or smaller in every view, including romanization and background vocals. 100% is each view's usual size.": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Migrate Settings": [
+      "src/utils/migration/DataMigration.tsx"
+    ],
+    "Migration Complete": [
+      "src/utils/migration/DataMigration.tsx"
+    ],
+    "Motion": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Motion Artwork": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Motion Artwork on Canvas Stage": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Motion Artwork or Canvas": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Music video lyrics aren't supported yet": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Music-Reactive Background": [
+      "src/utils/experiments.ts"
+    ],
+    "New SliderBar Styling": [
+      "src/utils/experiments.ts"
+    ],
+    "New glass-like style for the SliderBar. Disable to revert back to the original one.": [
+      "src/utils/experiments.ts"
+    ],
+    "Next Up": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Next from {context}": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "No Lyrics Notice": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "No Writers": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "No account details, user IDs or tokens are included.": [
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "No experiments right now.": [
+      "src/components/ReactComponents/SettingsPanel/ExperimentsSection.tsx"
+    ],
+    "No lyrics for local files": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "No lyrics for this song yet": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "No lyrics saved yet": [
+      "src/components/ReactComponents/LyricsManager/index.tsx"
+    ],
+    "No matching entries": [
+      "src/components/ReactComponents/LyricsManager/index.tsx"
+    ],
+    "No results for “{query}”": [
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "No track is currently playing.": [
+      "src/components/ReactComponents/LyricsManager/index.tsx",
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "None (Transparent)": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "Not in the server yet?": [
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "Not now": [
+      "src/utils/version/CheckForUpdates.tsx"
+    ],
+    "Nothing here yet.": [
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "Nothing up next": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Now Playing Sidebar": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx",
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "NowBar": [
+      "src/components/Pages/PageView.ts"
+    ],
+    "Off": [
+      "src/components/ReactComponents/SettingsPanel/ReviewerSection.tsx"
+    ],
+    "Offset applies to": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "On": [
+      "src/components/ReactComponents/SettingsPanel/components.tsx"
+    ],
+    "Only .ttml files are supported.": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Only applies to Artist Image and Cover Art.": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "Open Spicy Lyrics": [
+      "src/components/Utils/NPVLyrics.ts"
+    ],
+    "Other experiments": [
+      "src/components/ReactComponents/SettingsPanel/ReviewerSection.tsx"
+    ],
+    "Our lyrics service isn't responding right now. Nothing is wrong on your end. Give it a minute and try again.": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Our server returned an error for this song. Try again in a moment. If it keeps happening, copy the details and send them to us on Discord.": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Peek at the lyrics": [
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "Per-song Offsets": [
+      "src/components/ReactComponents/SettingsPanel/ReviewerSection.tsx"
+    ],
+    "Performance": [
+      "src/components/ReactComponents/SettingsPanel/AppearanceSection.tsx"
+    ],
+    "Pick a Join Split Words mode to change this.": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Pinned Credits": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Play": [
+      "src/components/ReactComponents/LyricsManager/components/TrackRow.tsx"
+    ],
+    "Play the album's animated cover over the still one in the NowBar, for albums that have one.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Play {track}": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Play {track} by {artist}": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Playback": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Playback Offset": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Player": [
+      "src/utils/experiments.ts"
+    ],
+    "Player Below the Cover": [
+      "src/utils/experiments.ts"
+    ],
+    "Podcast episodes don't have lyrics": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Popup Lyrics": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Popup Player Dock": [
+      "src/utils/experiments.ts"
+    ],
+    "Popup lyrics fill the whole window, with the player docked along the bottom like the Canvas Stage: title and artist at rest, the timeline and controls rising in when you move the mouse. Disable to bring back the cover header and the controls over the enlarged cover.": [
+      "src/utils/experiments.ts"
+    ],
+    "Portrait Fullscreen Layout": [
+      "src/utils/experiments.ts"
+    ],
+    "Provided by": [
+      "src/utils/Lyrics/Applyer/Credits/ApplyProvider.ts"
+    ],
+    "Queue": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Read release notes": [
+      "src/components/ReactComponents/UpdateDialog.tsx"
+    ],
+    "Redraw the lyrics, background and scroll less often to save CPU, especially on high refresh rate displays.": [
+      "src/components/ReactComponents/SettingsPanel/AppearanceSection.tsx"
+    ],
+    "Refined Background": [
+      "src/utils/experiments.ts"
+    ],
+    "Refined Credits": [
+      "src/utils/experiments.ts"
+    ],
+    "Release Year": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Remove Spotify's own lyrics button from the playback bar. The Spicy Lyrics button stays.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Remove everything cached for the song that's playing now.": [
+      "src/components/ReactComponents/SettingsPanel/AdvancedSection.tsx"
+    ],
+    "Remove the card instead of showing a notice. It comes back on the next song with lyrics.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Remove {track} from Liked Songs": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Remove {track} from the queue": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Removed from Local DB.": [
+      "src/components/ReactComponents/LyricsManager/index.tsx"
+    ],
+    "Renderer Visual Style": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Replace the line": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Reset": [
+      "src/components/ReactComponents/SettingsPanel/AdvancedSection.tsx",
+      "src/components/ReactComponents/SettingsPanel/components.tsx"
+    ],
+    "Reset TTML": [
+      "src/components/ReactComponents/LyricsManager/index.tsx"
+    ],
+    "Reset This Song's Lyrics": [
+      "src/components/ReactComponents/SettingsPanel/AdvancedSection.tsx"
+    ],
+    "Results": [
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "Review a sync as it really is, without your setup getting in the way. Everyone in this mode gets the same timing and lyric effects.": [
+      "src/components/ReactComponents/SettingsPanel/ReviewerSection.tsx"
+    ],
+    "Right": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Romaji as Written": [
+      "src/utils/experiments.ts"
+    ],
+    "Romanization": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "SHELL": [
+      "src/components/Utils/NPVLyrics.ts"
+    ],
+    "Save": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Save {track} to Liked Songs": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Saves to Local DB for": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Saves your settings and strips Spicy Lyrics back to basics. Turn it off to get them back exactly as they were.": [
+      "src/components/ReactComponents/SettingsPanel/ReviewerSection.tsx"
+    ],
+    "Scroll lyrics without timing through the song. Basic skips quiet parts. Advanced follows the singing, falling back to Basic for songs Spotify has no voice data for. Either can drift on some songs.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Scroll to active button": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Scrolling": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Scrub Preview": [
+      "src/utils/experiments.ts"
+    ],
+    "Search all settings": [
+      "src/components/ReactComponents/SettingsPanel/components.tsx"
+    ],
+    "Search results": [
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "Search saved lyrics…": [
+      "src/components/ReactComponents/LyricsManager/index.tsx"
+    ],
+    "Search settings": [
+      "src/components/ReactComponents/SettingsPanel/components.tsx"
+    ],
+    "See what changed in the": [
+      "src/utils/version/CheckForUpdates.tsx"
+    ],
+    "Seek Fade-in Compensation": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Set by Spicy Lyrics, so it can't be changed here.": [
+      "src/components/ReactComponents/SettingsPanel/ExperimentsPanel.tsx"
+    ],
+    "Settings": [
+      "src/utils/settings.ts",
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "Settings Migration Required": [
+      "src/utils/migration/DataMigration.tsx"
+    ],
+    "Settings sections": [
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "Shift the lyrics in time. Negative shows them earlier, positive later. A song's own offset adds to the one for all songs.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Show": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Show Lyrics": [
+      "src/components/Utils/NPVLyrics.ts"
+    ],
+    "Show Queue When a Song Has No Lyrics": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Show a soft box behind a line when you point at it.": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Show a volume control on the artwork in Fullscreen, Cinema View and Popup Lyrics.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Show a word sung in syllables as one word. Steadily Sung keeps only words with no gap and an even pace between parts; Held Words only those long enough to light up letter by letter.": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Show an arrow when the line being sung is scrolled out of view. In Cinema View and fullscreen it joins the Lyrics / Queue switch.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Show lyrics in the Now Playing sidebar.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Show the Dynamic (Kawarp) background behind the Now Playing sidebar.": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "Show the playback timeline in the NowBar header instead of inside the media box. Compact Mode and PiP keep it inside.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Show the song's release year in the NowBar, before or after the artists.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Shows placeholder lines and a small \"Loading Lyrics\" label while lyrics fetch and render, instead of the blurred spinner. Disable to bring the spinner back.": [
+      "src/utils/experiments.ts"
+    ],
+    "Slow down a little": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Smooth Scrolling": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Softens the Artist Image and Cover Art backgrounds.": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "Some lyrics sources and features need the latest version. Updating reloads Spotify.": [
+      "src/utils/version/CheckForUpdates.tsx"
+    ],
+    "Something broke after the update? Tell us on": [
+      "src/components/ReactComponents/UpdateDialog.tsx"
+    ],
+    "Something went wrong": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Songs you add to the queue show up here.": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Spicy Lyrics Settings": [
+      "src/components/Pages/PageView.ts"
+    ],
+    "Spicy Lyrics has updated its storage format. Your existing settings need to be migrated before you can continue. This only happens once.": [
+      "src/utils/migration/DataMigration.tsx"
+    ],
+    "Spicy Lyrics only shows lyrics for songs. Podcast episodes aren't supported.": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Spicy Lyrics only shows lyrics for songs. Video podcast episodes aren't supported.": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Spotify didn't answer. Try again in a moment.": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Spotify didn't tell us what's playing, so we don't know which lyrics to look up. Skipping to the next song and back usually fixes this.": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Spring (Default)": [
+      "src/utils/stores.ts"
+    ],
+    "Start scrolling to the next line just before it's sung.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Staying on this version": [
+      "src/utils/version/CheckForUpdates.tsx"
+    ],
+    "Staying on {version}": [
+      "src/utils/version/CheckForUpdates.tsx"
+    ],
+    "Steadily Sung": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Store in the local DB — survives restarts": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Style": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Swap NowBar Side": [
+      "src/components/Pages/PageView.ts"
+    ],
+    "TTML Reviewer": [
+      "src/components/ReactComponents/SettingsPanel/ReviewerSection.tsx"
+    ],
+    "TTML Reviewer Mode": [
+      "src/components/ReactComponents/SettingsPanel/ReviewerSection.tsx"
+    ],
+    "TTML Reviewer is on": [
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "TTML has been reset.": [
+      "src/components/ReactComponents/LyricsManager/index.tsx"
+    ],
+    "TTML saved to Local DB!": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Text": [
+      "src/components/ReactComponents/SettingsPanel/AppearanceSection.tsx",
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "The DJ mixes songs and voiceovers together, so there's nothing for us to line lyrics up with. Play a song directly to see its lyrics.": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "The Dynamic (Kawarp) background follows the song as it plays: it flows faster and swells slightly through loud parts, and slows through quiet ones. On the lyrics page, in Cinema View and in fullscreen it's also less blurred, so the movement shows. Disable to bring back the steadier, more blurred flow that only loosely follows the tempo.": [
+      "src/utils/experiments.ts"
+    ],
+    "The Lyrics Cache has been destroyed successfully": [
+      "src/utils/LyricsCacheTools.ts"
+    ],
+    "The Lyrics cache, couldn't be removed. Check the console for more info.": [
+      "src/utils/LyricsCacheTools.ts"
+    ],
+    "The credits under the lyrics become quiet type close under the last line, with no box: the songwriters, then the lyrics source beneath. Community lyrics say so on that second line, with the people who made and uploaded them linked by name. In synced lyrics the credits stay dim until the last line has been sung. Disable to bring back the previous credit lines.": [
+      "src/utils/experiments.ts"
+    ],
+    "The current song id could not be retrieved": [
+      "src/utils/LyricsCacheTools.ts"
+    ],
+    "The lyrics server ran into a problem": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "The view buttons share one frosted capsule instead of each having its own. Buttons that switch something on, like romanization, compact mode or the NowBar, fill in white with their icon cut out while it is on. The button back to the current line becomes a matching frosted circle in the bottom corner. Disable to bring back the separate frosted buttons that change their icon instead, and the round button at the lyrics' edge.": [
+      "src/utils/experiments.ts"
+    ],
+    "These lyrics have been provided by our community": [
+      "src/utils/Lyrics/Applyer/Credits/ApplyIsByCommunity.tsx"
+    ],
+    "This song": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "This song is a file on your computer, so we can't look it up online. You can add your own lyrics for it as a TTML file from the Local Lyrics DB.": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Timeline Outside Media Box": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Timing": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Try Again": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Try again": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Turn on Early Scroll to change this.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "Turn on Lyrics Card to change this.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Turn on Motion Artwork to change this.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Under each line": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Up Next": [
+      "src/utils/experiments.ts",
+      "src/components/Utils/NextUp.ts",
+      "src/components/Utils/QueueView.ts"
+    ],
+    "Up to date": [
+      "src/components/ReactComponents/SettingsPanel/About.tsx"
+    ],
+    "Update": [
+      "src/utils/version/CheckForUpdates.tsx",
+      "src/components/ReactComponents/SettingsPanel/About.tsx",
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "Update and reload": [
+      "src/utils/version/CheckForUpdates.tsx"
+    ],
+    "Update available": [
+      "src/components/ReactComponents/SettingsPanel/About.tsx",
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "Updated to {version}": [
+      "src/components/ReactComponents/UpdateDialog.tsx"
+    ],
+    "Updating reloads Spotify, which takes a few seconds.": [
+      "src/utils/version/CheckForUpdates.tsx"
+    ],
+    "Upload TTML": [
+      "src/utils/openLyricsDBPanel.tsx",
+      "src/components/ReactComponents/LyricsManager/index.tsx"
+    ],
+    "Upload failed.": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Upload mode": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Uploaded by": [
+      "src/utils/Lyrics/Applyer/Credits/ApplyIsByCommunity.tsx"
+    ],
+    "Uploading…": [
+      "src/components/ReactComponents/LyricsManager/components/UploadTTMLModal.tsx"
+    ],
+    "Use System Font": [
+      "src/components/ReactComponents/SettingsPanel/AppearanceSection.tsx"
+    ],
+    "Use your system font instead of the Spicy Lyrics font.": [
+      "src/components/ReactComponents/SettingsPanel/AppearanceSection.tsx"
+    ],
+    "Version": [
+      "src/components/ReactComponents/SettingsPanel/About.tsx"
+    ],
+    "Version {version} is out": [
+      "src/utils/version/CheckForUpdates.tsx"
+    ],
+    "Video podcasts don't have lyrics": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "View Controls Position": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "View TTML Profile": [
+      "src/utils/Lyrics/Applyer/Credits/ApplyIsByCommunity.tsx"
+    ],
+    "Visual design of rendered lyrics. \"Spring\" is the default Spicy Lyrics renderer you know.": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "Volume Slider": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "We couldn't find lyrics for this track in any of our sources. New lyrics are added all the time, so check back later. If you know this song has lyrics, copy the details and send them to us so we can look into it.": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "We couldn't read this track": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "Website": [
+      "src/components/ReactComponents/SettingsPanel/About.tsx"
+    ],
+    "What gets copied": [
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "What it sets": [
+      "src/components/ReactComponents/SettingsPanel/ReviewerSection.tsx"
+    ],
+    "When a song ends on a duet line on the right, show the songwriter and provider lines on the right too.": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "When a song has a Spotify Canvas, it fills the Now Bar side of the screen in place of the album cover, and its colors drive the page background. Only applies with the dynamic background. Disable to keep the cover and the animated cover background.": [
+      "src/utils/experiments.ts"
+    ],
+    "When a song has a Spotify Canvas, the Now Playing View's dynamic background is drawn from the Canvas video playing there, frame for frame, instead of the album cover. Disable to keep the cover.": [
+      "src/utils/experiments.ts"
+    ],
+    "Where the view controls (play, scroll and so on) sit.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Which one plays when a song has both. Motion Artwork plays on the cover, or on the stage if it's allowed there below.": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "Windows and Buttons": [
+      "src/components/ReactComponents/SettingsPanel/InterfaceSection.tsx"
+    ],
+    "With Bloom, Popup Lyrics and the Now Playing card always start the scroll early, by as long as the scroll takes.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "With Fade Away Previous Lines on, a line that ends while one above it is still being sung (overlapping lines, background vocals) stays on screen, dimmed, instead of fading out early. Disable to fade every sung line out as soon as it ends.": [
+      "src/utils/experiments.ts"
+    ],
+    "With romanization on, show it in place of the original lyrics, or as a smaller row under each line.": [
+      "src/components/ReactComponents/SettingsPanel/LyricsSection.tsx"
+    ],
+    "With the Spring renderer style, lyrics lines sit further apart, spaced by the text size like Bloom (a little tighter) instead of by a sliver of the window width. Disable to bring back Spring's tighter spacing.": [
+      "src/utils/experiments.ts"
+    ],
+    "Written by": [
+      "src/utils/Lyrics/Applyer/Credits/ApplyLyricsCredits.ts"
+    ],
+    "You were on": [
+      "src/components/ReactComponents/UpdateDialog.tsx"
+    ],
+    "You're offline": [
+      "src/utils/Lyrics/LyricsNotice.ts"
+    ],
+    "You're on": [
+      "src/utils/version/CheckForUpdates.tsx",
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "Your request is in the queue. Hang tight, your lyrics are on the way!": [
+      "src/utils/Lyrics/fetchLyrics.ts"
+    ],
+    "Your settings have been migrated successfully. Reloading Spotify...": [
+      "src/utils/migration/DataMigration.tsx"
+    ],
+    "is out. Update first: it may already be fixed.": [
+      "src/components/ReactComponents/SettingsPanel/BugReportSection.tsx"
+    ],
+    "off to review.": [
+      "src/components/ReactComponents/SettingsPanel/ReviewerSection.tsx"
+    ],
+    "release notes": [
+      "src/utils/version/CheckForUpdates.tsx"
+    ],
+    "this background": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "via": [
+      "src/utils/Lyrics/Applyer/Credits/ApplyProvider.ts"
+    ],
+    "your lyrics. Turn": [
+      "src/components/ReactComponents/SettingsPanel/ReviewerSection.tsx"
+    ],
+    "{count} more song after these": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "{count} more songs after these": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "{count} settings": [
+      "src/components/ReactComponents/SettingsPanel/index.tsx"
+    ],
+    "{feature} only plays over Dynamic (Kawarp), so it won't show with {background}.": [
+      "src/components/ReactComponents/SettingsPanel/BackgroundSection.tsx"
+    ],
+    "{label}, this song": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "{track} moved to {position} of {count}": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "{track} moved to {position} of {count}, {section}": [
+      "src/components/Utils/QueueView.ts"
+    ],
+    "“{track}” also has {offset} ms of its own.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ],
+    "“{track}” has {offset} ms of its own, ignored while TTML Reviewer is on.": [
+      "src/components/ReactComponents/SettingsPanel/PlaybackSection.tsx"
+    ]
+  },
+  "index": [
+    {
+      "tab": "experiments",
+      "label": "New SliderBar Styling",
+      "description": "New glass-like style for the SliderBar. Disable to revert back to the original one.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Lyrics Loading Skeleton",
+      "description": "Shows placeholder lines and a small \"Loading Lyrics\" label while lyrics fetch and render, instead of the blurred spinner. Disable to bring the spinner back.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Canvas Stage",
+      "description": "When a song has a Spotify Canvas, it fills the Now Bar side of the screen in place of the album cover, and its colors drive the page background. Only applies with the dynamic background. Disable to keep the cover and the animated cover background.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Canvas NPV Background",
+      "description": "When a song has a Spotify Canvas, the Now Playing View's dynamic background is drawn from the Canvas video playing there, frame for frame, instead of the album cover. Disable to keep the cover.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Popup Player Dock",
+      "description": "Popup lyrics fill the whole window, with the player docked along the bottom like the Canvas Stage: title and artist at rest, the timeline and controls rising in when you move the mouse. Disable to bring back the cover header and the controls over the enlarged cover.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Refined Background",
+      "description": "Background changes crossfade in place, including switching styles in Settings, and Cover Colors use the cover's deeper tones, changing with the song instead of a second later. Image backgrounds keep their edges instead of being cropped. Disable to bring back the sliding image transition and the brighter Cover Colors.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Music-Reactive Background",
+      "description": "The Dynamic (Kawarp) background follows the song as it plays: it flows faster and swells slightly through loud parts, and slows through quiet ones. On the lyrics page, in Cinema View and in fullscreen it's also less blurred, so the movement shows. Disable to bring back the steadier, more blurred flow that only loosely follows the tempo.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Larger Cinema View Lyrics (Bloom style only)",
+      "description": "In Cinema View and fullscreen, Bloom lyrics grow with the screen instead of stopping at their usual size, so they read well from a distance on a big display. Small windows, the popup and compact mode keep the usual size. Disable to keep the usual size everywhere.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Increased Line Spacing (Spring style only)",
+      "description": "With the Spring renderer style, lyrics lines sit further apart, spaced by the text size like Bloom (a little tighter) instead of by a sliver of the window width. Disable to bring back Spring's tighter spacing.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Refined Credits",
+      "description": "The credits under the lyrics become quiet type close under the last line, with no box: the songwriters, then the lyrics source beneath. Community lyrics say so on that second line, with the people who made and uploaded them linked by name. In synced lyrics the credits stay dim until the last line has been sung. Disable to bring back the previous credit lines.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Scrub Preview",
+      "description": "Hovering or dragging the progress bar shows the time a click would seek to, and the volume bar shows the level it would set. Disable to hide these previews.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Background Vocal Pop-Out",
+      "description": "Background vocal lines stay tucked away under their line until it's sung, then slide out from beneath it while the lines below make room, and tuck back in once both are done. Only applies with the Bloom renderer style. Disable to keep every background vocal line on screen at all times.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Keep Overlapping Lines",
+      "description": "With Fade Away Previous Lines on, a line that ends while one above it is still being sung (overlapping lines, background vocals) stays on screen, dimmed, instead of fading out early. Disable to fade every sung line out as soon as it ends.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Portrait Fullscreen Layout",
+      "description": "In compact fullscreen on a window taller than it is wide, the lyrics use nearly the full width, the cover header sits as far from the top as the lyrics are from the sides, the song title and artist sit beside the cover, level with its bottom edge, and are sized to the lyrics, and the cover grows on hover without covering them. Disable to bring back the regular compact layout.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Romaji as Written",
+      "description": "Japanese romaji is spelled the way romanized lyrics usually are: long vowels as written (kyou, toukyou, koohii), particles as said (wa, e, wo), endings kept on their word (yonde ita), gaps between words even where the syllables are joined, and a capital at the start of the line. Disable to bring back the previous spelling (kyō, tōkyō, o, one word per token).",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Up Next",
+      "description": "In fullscreen and Cinema View, the last 30 seconds of a song show the next one in the queue (cover, title and artist) at the bottom of the lyrics. Disable to never show it.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Player Below the Cover",
+      "description": "In Cinema View, when no Canvas is showing, the cover moves out toward the screen edge and the player sits under it, always on screen: the title and artist with the like button beside them, then the progress bar with its times, the playback controls and the volume bar. The view buttons line up in a column beside the cover instead of over it. Disable to keep the centered cover and title, with the controls that appear over the cover.",
+      "keywords": ""
+    },
+    {
+      "tab": "experiments",
+      "label": "Grouped View Controls",
+      "description": "The view buttons share one frosted capsule instead of each having its own. Buttons that switch something on, like romanization, compact mode or the NowBar, fill in white with their icon cut out while it is on. The button back to the current line becomes a matching frosted circle in the bottom corner. Disable to bring back the separate frosted buttons that change their icon instead, and the round button at the lyrics' edge.",
+      "keywords": ""
+    },
+    {
+      "tab": "advanced",
+      "label": "Clear This Song's Cache",
+      "description": "Remove everything cached for the song that's playing now.",
+      "keywords": "clear all caches current song"
+    },
+    {
+      "tab": "advanced",
+      "label": "Clear Stored Lyrics",
+      "description": "Delete all saved lyrics. They are normally kept for up to 3 days.",
+      "keywords": "clear lyrics cache"
+    },
+    {
+      "tab": "advanced",
+      "label": "Reset This Song's Lyrics",
+      "description": "Drop the playing song's lyrics from memory only, so they load again.",
+      "keywords": "clear current song internal state cache"
+    },
+    {
+      "tab": "advanced",
+      "label": "Developer Mode",
+      "description": "Extra logging and debug tools.",
+      "keywords": "debug logs"
+    },
+    {
+      "tab": "appearance",
+      "label": "Use System Font",
+      "description": "Use your system font instead of the Spicy Lyrics font.",
+      "keywords": "default font typeface"
+    },
+    {
+      "tab": "appearance",
+      "label": "Limit Frame Rate",
+      "description": "Redraw the lyrics, background and scroll less often to save CPU, especially on high refresh rate displays.",
+      "keywords": "fps cap animation"
+    },
+    {
+      "tab": "appearance",
+      "label": "Frame Rate",
+      "description": "Frames per second while the limit is on.",
+      "keywords": "fps cap animation"
+    },
+    {
+      "tab": "background",
+      "label": "Background",
+      "description": "Dynamic (Kawarp) swirls the cover art in time with the music. Artist Image uses the artist's header photo, or the cover when there isn't one. None (Transparent) leaves the page see-through, so whatever is behind it shows.",
+      "keywords": "static animated kawarp artist header cover art color colors image transparent none theme"
+    },
+    {
+      "tab": "background",
+      "label": "Image Blur",
+      "description": "Softens the Artist Image and Cover Art backgrounds.",
+      "keywords": "static background blur"
+    },
+    {
+      "tab": "background",
+      "label": "Animated Background",
+      "description": "Show the Dynamic (Kawarp) background behind the Now Playing sidebar.",
+      "keywords": "dynamic background npv now playing view kawarp"
+    },
+    {
+      "tab": "bugreport",
+      "label": "Copy Bug Report",
+      "description": "Copies your setup to paste in #extension-bugs on our Discord.",
+      "keywords": "bug report issue problem broken discord help support diagnostics debug details"
+    },
+    {
+      "tab": "interface",
+      "label": "View Controls Position",
+      "description": "Where the view controls (play, scroll and so on) sit.",
+      "keywords": "lyrics controls top bottom"
+    },
+    {
+      "tab": "interface",
+      "label": "Timeline Outside Media Box",
+      "description": "Show the playback timeline in the NowBar header instead of inside the media box. Compact Mode and PiP keep it inside.",
+      "keywords": "progress bar seek"
+    },
+    {
+      "tab": "interface",
+      "label": "Release Year",
+      "description": "Show the song's release year in the NowBar, before or after the artists.",
+      "keywords": "year date album nowbar artists"
+    },
+    {
+      "tab": "interface",
+      "label": "Lock Media Box in Compact Mode",
+      "description": "Keep the media box from resizing while Forced Compact Mode is on.",
+      "keywords": "size artwork"
+    },
+    {
+      "tab": "interface",
+      "label": "No Lyrics Notice",
+      "description": "Explain why a song has no lyrics. Off hides it in the lyrics page, Fullscreen and Popup Lyrics, leaving just the song info. Errors still show their notice.",
+      "keywords": "unavailable missing message hide popup pip page"
+    },
+    {
+      "tab": "interface",
+      "label": "Show Queue When a Song Has No Lyrics",
+      "description": "In Fullscreen and Cinema View, open the queue in place of the lyrics. It closes again on the next song with lyrics.",
+      "keywords": "queue up next unavailable missing auto open automatically"
+    },
+    {
+      "tab": "interface",
+      "label": "Volume Slider",
+      "description": "Show a volume control on the artwork in Fullscreen, Cinema View and Popup Lyrics.",
+      "keywords": ""
+    },
+    {
+      "tab": "interface",
+      "label": "Motion Artwork",
+      "description": "Play the album's animated cover over the still one in the NowBar, for albums that have one.",
+      "keywords": "animated cover art album video moving artwork"
+    },
+    {
+      "tab": "interface",
+      "label": "Motion Artwork or Canvas",
+      "description": "Which one plays when a song has both. Motion Artwork plays on the cover, or on the stage if it's allowed there below.",
+      "keywords": "animated cover spotify canvas stage video priority prefer both"
+    },
+    {
+      "tab": "interface",
+      "label": "Motion Artwork on Canvas Stage",
+      "description": "Let motion artwork fill the Canvas Stage, cropped to fit since it's square. Off keeps it on the cover in the NowBar.",
+      "keywords": "animated cover spotify canvas stage video fullscreen side"
+    },
+    {
+      "tab": "interface",
+      "label": "Lyrics Card",
+      "description": "Show lyrics in the Now Playing sidebar.",
+      "keywords": "disable npv lyrics now playing view"
+    },
+    {
+      "tab": "interface",
+      "label": "Hide When a Song Has No Lyrics",
+      "description": "Remove the card instead of showing a notice. It comes back on the next song with lyrics.",
+      "keywords": "npv lyrics unavailable"
+    },
+    {
+      "tab": "interface",
+      "label": "Popup Lyrics",
+      "description": "Let lyrics open in a floating window.",
+      "keywords": "disable popup lyrics window pip picture in picture"
+    },
+    {
+      "tab": "interface",
+      "label": "Hide Spotify's Lyrics Button",
+      "description": "Remove Spotify's own lyrics button from the playback bar. The Spicy Lyrics button stays.",
+      "keywords": "remove playbar"
+    },
+    {
+      "tab": "lyrics",
+      "label": "Lyrics Size",
+      "description": "Makes the lyrics bigger or smaller in every view, including romanization and background vocals. 100% is each view's usual size.",
+      "keywords": "font text scale bigger smaller zoom"
+    },
+    {
+      "tab": "lyrics",
+      "label": "Renderer Visual Style",
+      "description": "Visual design of rendered lyrics. \"Spring\" is the default Spicy Lyrics renderer you know.",
+      "keywords": "simple lyrics mode refreshed renderer animation effects plain spring bloom"
+    },
+    {
+      "tab": "lyrics",
+      "label": "Fade Away Previous Lines",
+      "description": "Hide lines that have already been sung in Fullscreen and Cinema View.",
+      "keywords": "minimal lyrics mode hide sung"
+    },
+    {
+      "tab": "lyrics",
+      "label": "Join Split Words",
+      "description": "Show a word sung in syllables as one word. Steadily Sung keeps only words with no gap and an even pace between parts; Held Words only those long enough to light up letter by letter.",
+      "keywords": "syllables merge held steady"
+    },
+    {
+      "tab": "lyrics",
+      "label": "Keep Syllable Pace",
+      "description": "A joined word that lights up letter by letter follows each syllable's timing, slow on a long syllable and quick on a short one.",
+      "keywords": "syllables merge held letters timing"
+    },
+    {
+      "tab": "lyrics",
+      "label": "Romanization",
+      "description": "With romanization on, show it in place of the original lyrics, or as a smaller row under each line.",
+      "keywords": "romaji romanized romanize pronunciation under below replace"
+    },
+    {
+      "tab": "lyrics",
+      "label": "Highlight on Hover",
+      "description": "Show a soft box behind a line when you point at it.",
+      "keywords": "line hover background"
+    },
+    {
+      "tab": "lyrics",
+      "label": "Duet Line Padding",
+      "description": "Indent each singer's lines toward their side, so duets read as two columns.",
+      "keywords": "indent voices"
+    },
+    {
+      "tab": "lyrics",
+      "label": "Credits Follow the Last Singer",
+      "description": "When a song ends on a duet line on the right, show the songwriter and provider lines on the right too.",
+      "keywords": "duet credits written by songwriters provided by provider align side"
+    },
+    {
+      "tab": "lyrics",
+      "label": "Pinned Credits",
+      "description": "Keep the credits at the bottom of the lyrics while they scroll. No Writers pins the lyrics source and community line, Full pins the songwriters too.",
+      "keywords": "credits footer pin sticky written by songwriters provided by source community bottom"
+    },
+    {
+      "tab": "playback",
+      "label": "Playback Offset",
+      "description": "Shift the lyrics in time. Negative shows them earlier, positive later. A song's own offset adds to the one for all songs.",
+      "keywords": "sync delay latency milliseconds per song track"
+    },
+    {
+      "tab": "playback",
+      "label": "Seek Fade-in Compensation",
+      "description": "Clicking a line starts 300 ms before it, so Spotify's fade-in doesn't clip the first word. Best for rap and fast songs.",
+      "keywords": "click jump"
+    },
+    {
+      "tab": "playback",
+      "label": "Smooth Scrolling",
+      "description": "Glide from line to line instead of jumping.",
+      "keywords": ""
+    },
+    {
+      "tab": "playback",
+      "label": "Early Scroll",
+      "description": "Start scrolling to the next line just before it's sung.",
+      "keywords": "lead ahead"
+    },
+    {
+      "tab": "playback",
+      "label": "Early Scroll Time",
+      "description": "How far ahead of the line the scroll starts.",
+      "keywords": "lead ahead"
+    },
+    {
+      "tab": "playback",
+      "label": "Auto-scroll Unsynced Lyrics",
+      "description": "Scroll lyrics without timing through the song. Basic skips quiet parts. Advanced follows the singing, falling back to Basic for songs Spotify has no voice data for. Either can drift on some songs.",
+      "keywords": "static plain unsynced vocals pace"
+    },
+    {
+      "tab": "playback",
+      "label": "Scroll to active button",
+      "description": "Show an arrow when the line being sung is scrolled out of view. In Cinema View and fullscreen it joins the Lyrics / Queue switch.",
+      "keywords": "jump back current line arrow"
+    },
+    {
+      "tab": "reviewer",
+      "label": "TTML Reviewer Mode",
+      "description": "Saves your settings and strips Spicy Lyrics back to basics. Turn it off to get them back exactly as they were.",
+      "keywords": "review calibration"
+    }
+  ]
+}
