@@ -8,32 +8,58 @@
     <a href="docs/COMPATIBILITY.md"><img alt="Spicy Lyrics 6.5.10 verified" src="https://img.shields.io/badge/Spicy%20Lyrics-6.5.10-835bd4?style=flat-square&amp;labelColor=29233b"></a>
     <a href="docs/STABILITY.zh-CN.md"><img alt="Prerelease" src="https://img.shields.io/badge/Status-prerelease-835bd4?style=flat-square&amp;labelColor=29233b"></a>
   </p>
-  <p><a href="#install">Install</a> · <a href="docs/RELEASE.md#download">Download</a> · <a href="#features">Features</a> · <a href="docs/INSTALL.md">Documentation</a></p>
+  <p><a href="#install">Install</a> · <a href="docs/RELEASE.md#download">Download</a> · <a href="#the-lyrics-experience">The lyrics experience</a> · <a href="#everyday-controls">Everyday controls</a> · <a href="docs/INSTALL.md">Documentation</a></p>
 </div>
 
-An unofficial companion for the Spotify desktop client, installed through Spicetify alongside Spicy Lyrics. Its release and versioning are independent. Spicy Lyrics still handles rendering, effects and its settings. This independent project is unaffiliated with Spicy Lyrics, Spicetify, or Spotify.
+**Spicy Lyrics Plus brings a fuller lyrics experience to Spotify Desktop.** Open an animated lyrics view, switch to cinema or fullscreen, and follow the song word by word when timed lyrics are available. Plus adds more places to find matching lyrics, ten languages for the interface, and tools to fix a lyric that is missing or out of sync.
 
-## Features
+Plus is an independent, unofficial Spicetify extension that runs alongside [Spicy Lyrics](https://github.com/Spikerko/spicy-lyrics/tree/6.5.10). Spicy Lyrics renders the lyrics, backgrounds and animations. Plus uses that same view for fallback lyrics and preserves your existing visual settings.
 
-- **Lyrics fallback** checks the recording, participating artists and duration. Quality first upgrades plain text to line- or word-sync, and line-sync to word-sync. Original first and provider priority are also available. Manually selected lyrics take priority.
-- **Lyrics diagnostics** shows the provider, timing quality, match score and rejection reasons. Retry a search, select a candidate, adjust per-track timing, or clear the track's automatic cache.
-- **Interface localization** covers ten languages across Plus and the verified Spicy Lyrics interface. The two settings screens share one preference, which follows Spotify by default. The original settings search accepts English and the selected language. Turn off **Translate UI** to restore English. Song names, artist names, lyrics and timestamps stay in their source form.
-- **Dock Like button** puts a native-library toggle beside the settings gear and synchronizes it with Liked Songs. The cover-heart relocation and lyrics fallback have independent controls.
+## The lyrics experience
+
+| What you can do | How it works |
+| --- | --- |
+| **Follow along at the pace of the song** | Spicy Lyrics highlights words or syllables when word timing is available, advances one line at a time with line timing, and shows plain text when timing is unavailable. Supported TTML can include background vocals, duets and romanization. |
+| **Make the lyrics view your own** | Use the regular lyrics page, Cinema View, Fullscreen or Compact Mode. Spicy Lyrics provides the Spring and Bloom renderers, dynamic backgrounds, and controls for layout, typography and playback. See the [original visual demo and guides](https://github.com/Spikerko/spicy-lyrics/tree/6.5.10). |
+| **Stay in the player** | Keep playback controls, the queue and Up Next in the Spicy Lyrics experience. Enable Grouped View Controls to use the Plus heart beside Settings. It stays in sync with Spotify Liked Songs. |
+| **Read the interface in your language** | Plus can localize its controls and supported Spicy Lyrics settings, tooltips and Lyrics Manager. Settings search accepts English and the current language. Spotify language is followed by default, and you can switch instantly. Lyrics, song titles and artists keep their source text. |
+| **Bring your own lyrics** | Open **Lyrics Manager** to import TTML temporarily or keep it in the local library. A manual import or a manually selected result takes priority over automatic Plus matches. |
+
+Available interface languages are English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Russian, Spanish, German, French and Brazilian Portuguese.
+
+## How lyrics are selected
+
+Spicy Lyrics can load your local imports, community-synced TTML and its supported services. Plus checks the result against your selected policy. When it searches for an alternative, it checks the recording version, artists and duration and prefers reliable timing. Low-confidence results can be reviewed manually.
+
+| Strategy | When Plus looks for an alternative |
+| --- | --- |
+| **Quality first** (default) | Fills missing lyrics and can upgrade accurate plain text to line or word timing, or line timing to word timing. |
+| **Original first** | Searches external providers when Spicy Lyrics reports that lyrics are missing. |
+| **External providers first** | Uses your provider order for eligible results, while preserving manual lyrics and recording checks. |
+
+LRCLIB runs directly from the extension. The optional local helper adds NetEase Cloud Music, KuGou and QQ Music. Check the [provider details](docs/PROVIDERS.md) for supported formats and limitations.
 
 ## Install
 
-The verified combination is **Spotify 1.3.9.2055**, **Spicetify 2.46.7**, and **Spicy Lyrics 6.5.10** on macOS ARM64. Windows and Linux have manual setup instructions and await live desktop testing. If an upstream version changes, check the [compatibility notes](docs/COMPATIBILITY.md).
+1. Start with **Spotify Desktop**. Follow the [Spicetify setup guide](https://spicetify.app/docs/getting-started) and install **Spicy Lyrics** from Marketplace → Extensions. Play a track to confirm its lyrics view opens. Enable Spotify Developer Mode for the original lyric refresh path.
+2. Download and extract the prebuilt [Plus prerelease package](docs/RELEASE.md#download). On macOS, run `./manage.sh install` from that directory. The optional helper requires Node.js 22 or newer. For LRCLIB only, run `./manage.sh install --extension-only`.
+3. Quit Spotify completely and reopen it. Open Spicy Lyrics and go to the Spotify avatar menu to find the Plus controls. Enable **Grouped View Controls** in Spicy Lyrics settings to show the Dock heart.
 
-1. Confirm that Spotify, Spicetify and Spicy Lyrics are running. Enable Developer Mode for the original lyrics refresh path.
-2. Extract the [prerelease package](docs/RELEASE.md#download) and run `./manage.sh install`. The optional helper requires Node.js 22 or later. `./manage.sh install --extension-only` uses LRCLIB only.
-3. Quit Spotify completely and reopen it. The avatar menu opens Plus diagnostics and the independent feature controls. The original Spicy Lyrics Settings also offers the language picker.
+If you downloaded the source instead, run `npm ci && npm test && npm run build` first. The [installation guide](docs/INSTALL.md) covers manual setup on Windows and Linux, upgrades, and rollback. See [uninstall](docs/UNINSTALL.md) for full removal.
 
-From source, run `npm ci && npm test && npm run build` before installing. The [installation guide](docs/INSTALL.md) covers updates, manual setup, uninstall and rollback. `./manage.sh restore-phase3` restores a managed 0.3.0 backup when present.
+## Everyday controls
 
-## Providers and local data
+| Where | What you can do |
+| --- | --- |
+| **Spicy Lyrics → Settings** | Change the renderer, background and playback options. Pick the interface language and search settings in English or the selected language. |
+| **Spotify avatar → Lyrics diagnostics** | See the current source, timing type, match score and rejected candidates. Change strategy or provider order, retry a search, enter an alternate title or artist, choose a candidate, clear this track's fallback cache, or apply an offset in milliseconds. |
+| **Spotify avatar → Plus switches** | Toggle lyrics fallback, the Dock heart and original UI translation independently. |
+| **Spicy Lyrics → Lyrics Manager** | Manage local TTML imports. For timing off by the same amount on every song, use the original playback offset in Spicy Lyrics settings. Use the Plus per-track offset for an individual match. |
 
-LRCLIB is queried from the client. The optional helper binds to `127.0.0.1:17846` and queries NetEase Cloud Music, KuGou and QQ Music. Searches send recording metadata to the selected sources; Spotify credentials stay in the client. Lyrics are cached locally. See the [provider review](docs/PROVIDERS.md), [release audit](docs/RELEASE-AUDIT.md), and [security notes](SECURITY.md).
+A missing lyric and a network error show different statuses in diagnostics. For remixes, DJ edits and speed variants, pick a candidate for the exact recording. Verify the timing against the track before saving a manual selection.
 
-## Project status
+## Compatibility, data and support
 
-This first public prerelease passed 30 automated checks. Installation and extended playback on the desktop are pending for 0.4.1-rc.1. See the [release notes](docs/RELEASE.md) and [verified 0.4.0 baseline](docs/COMPATIBILITY.md). [Changelog](CHANGELOG.md) · [License](LICENSE-SCOPE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+- Verified desktop baseline: **Plus 0.4.0**, **macOS ARM64**, **Spotify 1.3.9.2055**, **Spicetify 2.46.7** and **Spicy Lyrics 6.5.10**. The **0.4.1-rc.1** prerelease passed 30 automated tests. Desktop installation and long playback for this candidate, Windows, Linux and the separate lyrics popup are pending. [Compatibility](docs/COMPATIBILITY.md) · [Release notes](docs/RELEASE.md)
+- Lyrics lookup sends recording metadata to the selected providers. The optional helper listens on `127.0.0.1:17846`, Spotify credentials stay in the client, and fallback lyrics are cached locally. [Provider audit](docs/RELEASE-AUDIT.md) · [Security](SECURITY.md)
+- Report a Plus issue through [GitHub Issues](https://github.com/luolisen/spicy-lyrics-plus/issues). Use the [Spicy Lyrics guides](https://guides.spicylyrics.org/s/guides) for the original renderer, interface and TTML format. [Changelog](CHANGELOG.md) · [AGPL-3.0-only](LICENSE-SCOPE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
