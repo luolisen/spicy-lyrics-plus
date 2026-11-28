@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   autoPolicy, chooseResult, classifyTrack, cleanLyrics, matchTrack, parseLrc, parseWordLyrics,
   searchProvider, searchRounds, shiftTtml, splitTitle, stageLyrics, toTtml,
-} from "./spicy-lyrics-cn-fallback.mjs";
+} from "./src/core.mjs";
 
 const original = { title: "我本将心向明月", artists: ["王朝1982", "朱旭BooBoo"], durationMs: 221333 };
 

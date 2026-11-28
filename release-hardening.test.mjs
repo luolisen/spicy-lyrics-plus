@@ -4,6 +4,7 @@ import { request } from "node:http";
 import { test } from "node:test";
 import { getJson, LyricsParseError } from "./src/core.mjs";
 import { createLyricsServer } from "./src/helper.mjs";
+import { HELPER_HOST } from "./src/helper-contract.mjs";
 
 const fixtureUrl = "https://example.invalid/lyrics";
 
@@ -52,7 +53,7 @@ test("the local server returns a controlled error and continues handling request
       hostname: "127.0.0.1",
       port: server.address().port,
       path: "/lyrics?" + query,
-      headers: { Host: "127.0.0.1:17846", Origin: "https://xpui.app.spotify.com" },
+      headers: { Host: HELPER_HOST, Origin: "https://xpui.app.spotify.com" },
     }, (response) => {
       response.on("error", reject);
       response.resume();

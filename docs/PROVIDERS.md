@@ -1,5 +1,21 @@
 # 歌词源实现与上游核查
 
+## 0.5.0 独立版
+
+| 来源 | 处理 |
+| --- | --- |
+| 用户 TTML | 歌词管理器读取独立本地库，临时或持久导入均优先。旧库仅复制，保持原样。 |
+| LRCLIB | 默认在线来源。按公开规范用 `Lrclib-Client` 标识 Plus、版本和项目地址，保留退避和严格录音匹配。 |
+| 网易云、酷狗、QQ 音乐 | 保留现有接入，需要安装本机助手，并在 Plus 设置中手动开启。下文记录现有实现及各服务的公开授权状态。 |
+| Spicy Lyrics 原上游会话和服务 | 6.5.10 的查词通过上游专用会话，使用其客户端身份、Spotify 凭据相关的认证路径和受限服务。独立构建移除了会话、请求和远程加载代码。原版通过服务返回的 Apple Music、Spotify、Community 和 Unison 来源未接入本构建。 |
+| 原版专用动态封面签发服务 | 已移除签发调用。Spotify Canvas、传统封面及本机动态背景路径保留。 |
+
+「默认来源优先」先查 LRCLIB，未获得可靠匹配时才使用已启用的助手来源。质量优先并发比较同步精度，第三方优先则按用户设置排序。匹配和解析保留歌词文字与原时间轴，单曲手动校准除外。 [LRCLIB API](https://lrclib.net/docs.txt) · [Spicy Lyrics Developers 条款](https://developers.spicylyrics.org/terms) · [0.4.0 歌词服务审计](RELEASE-AUDIT.md)
+
+## 0.4.x 伴生版历史
+
+下文保留原查词与兼容性研究记录。
+
 ## SpotXero 源码审计
 
 已获取 MIT 源码，提交 `216ba3ef55e6f5cea27688f06e36d469eaa96374`。[源代码](https://github.com/s1ddhants1/spotxero/tree/216ba3ef55e6f5cea27688f06e36d469eaa96374/app/src/main/kotlin/app/spotxero/hooks/lyrics)

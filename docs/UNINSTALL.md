@@ -1,9 +1,7 @@
-# Uninstall and rollback / 卸载与回滚
+# Removing Spicy Lyrics Plus
 
-For a quick reversal, turn off the affected feature in Spotify's avatar menu. You can disable original UI translation, lyrics fallback or the Dock Like button independently. This preserves the installation and existing choices.
+On macOS run `./manage.sh uninstall`, then quit and reopen Spotify. To re-enable the earlier renderer and companion registrations recorded during setup, use `./manage.sh rollback` instead. The optional helper is managed with `./manage.sh helper uninstall`.
 
-For a version rollback on a managed macOS installation, run `./manage.sh restore-phase3` from the candidate folder, then quit and reopen Spotify. It restores the retained 0.3.0 bundle and helper. Earlier backups use `restore-phase2` or `restore-phase1` when present.
+For a manual installation, run `spicetify config extensions spicy-lyrics-plus.mjs-` and `spicetify apply`, remove the installed module, then reopen Spotify. When installed through Marketplace, remove the card from Marketplace → Installed and restart Spotify. The helper uses its own removal procedure.
 
-For a full uninstall, first decide whether to retain Plus preferences and the local cache for a later reinstall. To remove them as well, run `await window.SpicyLyricsPlus.prepareRollback()` in Spotify DevTools. Then run `./manage.sh rollback` and quit and reopen Spotify. Check the Plus entry has been removed from the Spicetify extension list and that the auxiliary listener is gone.
-
-macOS 下从头像菜单独立关闭功能，可保留配置继续观察。版本回退使用 `./manage.sh restore-phase3`，完全退出并重开 Spotify。仅在希望同时移除 Plus 偏好和缓存时，先执行 DevTools 清理命令。完整卸载执行 `./manage.sh rollback` 并重开 Spotify。Windows/Linux 手动移除方式见 [安装指南](INSTALL.zh-CN.md)。
+Settings and lyric libraries remain available for reinstall or rollback. See [migration and rollback](MIGRATION-0.5.0.md) for the paths and copy behavior.

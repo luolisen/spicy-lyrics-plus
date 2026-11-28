@@ -1,30 +1,29 @@
-# 0.4.1-rc.1 prerelease
-
-This is the first public prerelease of the independent Spicy Lyrics Plus companion. See [changes and verification](RC-0.4.1.md). The installed 0.4.0 version is the [desktop testing baseline](COMPATIBILITY.md).
+# Spicy Lyrics Plus 0.5.0 standalone build
 
 ## Download
 
-Download `spicy-lyrics-plus-0.4.1-rc.1.tar.gz` and `SHA256SUMS` from [GitHub Releases](https://github.com/luolisen/spicy-lyrics-plus/releases/tag/v0.4.1-rc.1). On macOS, verify the archive from the download directory with `shasum -a 256 -c SHA256SUMS`.
+The 0.5.0 build is prepared for local review. The public release channel still carries [0.4.1-rc.1](https://github.com/luolisen/spicy-lyrics-plus/releases/tag/v0.4.1-rc.1), the previous companion extension.
 
-The package includes the two prebuilt modules, corresponding source, the dependency lockfile, documentation and the original Plus logo. See the [installation guide](INSTALL.md) for setup, upgrade and rollback. [简体中文安装说明](INSTALL.zh-CN.md)
+| Local build artifact | Contents |
+| --- | --- |
+| `dist/spicy-lyrics-plus-0.5.0.tar.gz` | Standalone module, optional helper, license notices, complete source and installer |
+| `dist/spicy-lyrics-plus-0.5.0-helper.tar.gz` | Optional Node.js helper, installation instructions and corresponding helper source |
+| `dist/SHA256SUMS` | SHA-256 checksums for both archives |
 
-## Reproduce the archive
+## Reproduce
 
-Use Node.js 22 or later and Python 3.9 or later.
+Use Node.js 22 or later, npm and Python 3.9 or later.
 
 ```sh
 npm ci
-npm test
 npm run build
+npm test
 python3 scripts/package-release.py
+(cd dist && shasum -a 256 -c SHA256SUMS)
 ```
 
-The packager uses an explicit allowlist, sorted paths and fixed timestamps. Its output is `dist/spicy-lyrics-plus-0.4.1-rc.1.tar.gz`.
+`builds/spicy-lyrics-plus.mjs` embeds the renderer and CSS. See [installation](INSTALL.md), [helper setup](HELPER.md), [migration](MIGRATION-0.5.0.md) and [test results](STANDALONE-TESTS.md).
 
-## Scope
+## Marketplace
 
-Project software is AGPL-3.0-only and publicly attributed to Spicy Lyrics Plus. See the [license scope](../LICENSE-SCOPE.md) and [third-party notices](../THIRD_PARTY_NOTICES.md). The four existing lyrics integrations fetch responses at runtime. The archive excludes local screenshots, lyrics caches, account data and installed dependencies. See [provider details](PROVIDERS.md) and the [release audit](RELEASE-AUDIT.md).
-
-Extended desktop testing of this candidate is pending. Windows and Linux have manual setup instructions and await live verification.
-
-预发行包和校验文件可在 [GitHub Release](https://github.com/luolisen/spicy-lyrics-plus/releases/tag/v0.4.1-rc.1) 下载。候选版桌面验收仍待完成。
+The root [manifest](../manifest.json) points directly to the bundled `builds/spicy-lyrics-plus.mjs` and the original Plus mark. Marketplace resolves the files from the repository branch and loads a `.mjs` entry as a module. The `spicetify-extensions` topic is the opt-in for public discovery. The candidate has its manifest and entry locally. The public topic, branch and Release require the user's publication approval. Search and click-to-install in the live Marketplace are verified after that approval. [Publishing rules](https://github.com/spicetify/marketplace/wiki/Publishing-to-Marketplace) · [Loader source](https://github.com/spicetify/marketplace/blob/20fb5bcbf1a08255fd2285d2624d5b2d82970108/src/extensions/extension.tsx)

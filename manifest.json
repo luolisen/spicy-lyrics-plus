@@ -1,0 +1,12 @@
+{
+  "name": "Spicy Lyrics Plus",
+  "description": "An independent lyrics extension for Spotify Desktop with word timing, cinema mode, multilingual settings, lyric providers and TTML import.",
+  "preview": "assets/brand/plus-256.png",
+  "main": "builds/spicy-lyrics-plus.mjs",
+  "readme": "README.md",
+  "authors": [
+    {"name": "Spicy Lyrics Plus", "url": "https://github.com/luolisen/spicy-lyrics-plus"},
+    {"name": "Spikerko and Spicy Lyrics contributors", "url": "https://github.com/Spikerko/spicy-lyrics"}
+  ],
+  "tags": ["lyrics", "karaoke", "fullscreen", "multilingual"]
+}

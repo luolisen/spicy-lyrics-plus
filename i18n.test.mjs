@@ -16,7 +16,12 @@ test("all ten locale resources have the English keys and the same template place
       assert.deepEqual(placeholders(dictionary[key]), placeholders(english), `${locale} ${key}`);
     }
   }
-  const source = await readFile(new URL("./src/extension.mjs", import.meta.url), "utf8");
+  const targets = [
+    "./engine/src/plus/Diagnostics.tsx",
+    "./engine/src/components/Pages/PageView.ts",
+    "./engine/src/components/ReactComponents/SettingsPanel/index.tsx",
+  ];
+  const source = (await Promise.all(targets.map((path) => readFile(new URL(path, import.meta.url), "utf8")))).join("\n");
   for (const match of source.matchAll(/\b(?:t|notify|menuLabel)\("([\w.-]+)"(?!\s*\+)/g)) {
     assert.ok(resources.en[match[1]], match[1]);
   }

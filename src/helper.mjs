@@ -4,8 +4,10 @@ import { pathToFileURL } from "node:url";
 import { chooseResult, getJson, LyricsParseError, parseLrc, parseWordLyrics, searchProvider, toTtml } from "./core.mjs";
 
 const origin = "https://xpui.app.spotify.com";
-const host = "127.0.0.1:17846";
-const headers = (referer) => ({ Accept: "application/json", Referer: referer, "User-Agent": "Spicy-Lyrics-Plus/0.4 (local Spicetify add-on)" });
+import { HELPER_HOST, HELPER_IP, HELPER_PORT } from "./helper-contract.mjs";
+
+const host = HELPER_HOST;
+const headers = (referer) => ({ Accept: "application/json", Referer: referer, "User-Agent": "Spicy Lyrics Plus/0.5.0 (https://github.com/luolisen/spicy-lyrics-plus)" });
 const parse = (text, kind, track) => {
   if (typeof text !== "string" || !text.trim()) return null;
   const lines = kind === "lrc" ? parseLrc(text, track.durationMs) : parseWordLyrics(text, kind, track.durationMs);
@@ -239,5 +241,5 @@ export function createLyricsServer(search = searchCn) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  createLyricsServer().listen(17846, "127.0.0.1", () => console.log("Spicy Lyrics CN helper on 127.0.0.1:17846"));
+  createLyricsServer().listen(HELPER_PORT, HELPER_IP, () => console.log(`Spicy Lyrics Plus helper on ${HELPER_HOST}`));
 }

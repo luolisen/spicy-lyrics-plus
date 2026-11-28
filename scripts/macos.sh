@@ -2,104 +2,99 @@
 set -euo pipefail
 
 project="$(cd "$(dirname "$0")/.." && pwd -P)"
-name="spicy-lyrics-cn-fallback.mjs"
-label="local.spicy-lyrics-cn-fallback"
-support="$HOME/Library/Application Support/Spicy Lyrics CN Fallback"
-plist="$HOME/Library/LaunchAgents/$label.plist"
-gui="gui/$(id -u)"
+name=spicy-lyrics-plus.mjs
+original=spicy-lyrics.mjs
+companion=spicy-lyrics-cn-fallback.mjs
 spicetify="$(command -v spicetify || true)"
 if [[ -z "$spicetify" && -x "$HOME/.spicetify/spicetify" ]]; then
   spicetify="$HOME/.spicetify/spicetify"
 fi
-[[ -n "$spicetify" ]] || { echo "找不到 Spicetify"; exit 1; }
+[[ -n "$spicetify" ]] || { echo "Spicetify was not found." >&2; exit 1; }
 config_home="$("$spicetify" path userdata)"
 installed="$config_home/Extensions/$name"
-owned="$support/managed-extension"
-phase1="$support/phase1"
-phase2="$support/phase2"
-phase3="$support/phase3"
-register() { "$spicetify" config extensions "$1"; }
+state="$config_home/SpicyLyricsPlus"
+old_registrations="$state/previous-extensions"
 
-case "${1:-}" in
-  install|restore-phase1|restore-phase2|restore-phase3)
-    mode="${2:-}"
-    source_dir="$project/dist"
-    [[ "$#" -le 2 && ( -z "$mode" || "$mode" == "--extension-only" ) ]] || exit 2
-    case "$1" in
-      install)
-        if [[ -d "$project/node_modules" ]]; then (cd "$project" && npm run build); fi
-        [[ -f "$source_dir/$name" ]] || { echo "Missing build. Run npm ci and npm run build."; exit 1; }
-        ;;
-      restore-phase1) source_dir="$phase1" ;;
-      restore-phase2) source_dir="$phase2" ;;
-      restore-phase3) source_dir="$phase3" ;;
-    esac
-    [[ -f "$source_dir/$name" ]] || { echo "Missing extension backup."; exit 1; }
-    [[ ! -e "$installed" || -e "$owned" ]] || { echo "扩展文件已存在，请先保留该文件的原始版本"; exit 1; }
-    if [[ "$mode" != "--extension-only" ]]; then
-      [[ -f "$source_dir/cn-lyrics-helper.mjs" ]] || { echo "Missing companion helper build or backup."; exit 1; }
-      node="$(command -v node)"
-      "$node" -e 'if (+process.versions.node.split(".")[0] < 22) process.exit(1)' || { echo "本地查词助手需要 Node.js 22 或更新版本"; exit 1; }
-      [[ ! -e "$plist" || -e "$owned" ]] || { echo "已有同名启动项"; exit 1; }
+register() { "$spicetify" config extensions "$@" >/dev/null; }
+apply() { "$spicetify" -n apply; }
+
+install_extension() {
+  local replace="${1:-}" active previous=() entry backup
+  [[ -z "$replace" || "$replace" == --replace-existing ]] || return 2
+  [[ -f "$project/builds/$name" ]] || { echo "Missing builds/$name. Run npm ci and npm run build." >&2; return 1; }
+  active="$("$spicetify" config extensions)"
+  for entry in "$original" "$companion"; do
+    if printf '%s\n' "$active" | grep -Fxq "$entry"; then previous+=("$entry"); fi
+  done
+  if [[ "${#previous[@]}" -gt 0 && "$replace" != --replace-existing ]]; then
+    echo "Spicy Lyrics or the companion is registered. Use install --replace-existing to switch renderers and keep a rollback record." >&2
+    return 1
+  fi
+  [[ ! -e "$installed" || -f "$old_registrations" ]] || { echo "The target file already exists outside this installer." >&2; return 1; }
+  install -d -m 700 "$state" "$config_home/Extensions"
+  if [[ ! -f "$old_registrations" ]]; then
+    : > "$old_registrations"
+    if [[ "${#previous[@]}" -gt 0 ]]; then printf '%s\n' "${previous[@]}" > "$old_registrations"; fi
+  fi
+  backup="$(mktemp "$state/extension.XXXXXX")"
+  if [[ -f "$installed" ]]; then cp -p "$installed" "$backup"; fi
+  install -m 644 "$project/builds/$name" "$installed"
+  for entry in "${previous[@]+"${previous[@]}"}"; do register "$entry-"; done
+  register "$name"
+  if ! apply; then
+    for entry in "${previous[@]+"${previous[@]}"}"; do register "$entry"; done
+    if [[ -s "$backup" ]]; then
+      install -m 644 "$backup" "$installed"
+    else
+      register "$name-"
+      rm -f "$installed" "$old_registrations"
     fi
-    install -d -m 700 "$support" "$config_home/Extensions"
-    if [[ ! -e "$support/config.before.ini" ]]; then
-      cp -p "$config_home/config-xpui.ini" "$support/config.before.ini"
-    fi
-    if [[ "$1" == "install" && -e "$owned" && ! -d "$phase1" && -f "$support/cn-lyrics-helper.mjs" ]] \
-      && grep -Fq 'const CACHE_KEY = "spicy-lyrics-cn-fallback:cache:v2";' "$installed"; then
-      install -d -m 700 "$phase1"
-      install -m 644 "$installed" "$support/cn-lyrics-helper.mjs" "$phase1/"
-    fi
-    if [[ "$1" == "install" && -e "$owned" && ! -d "$phase2" && -f "$support/cn-lyrics-helper.mjs" ]] \
-      && grep -Fq 'Spicy Lyrics · 歌词诊断与纠错' "$installed"; then
-      install -d -m 700 "$phase2"
-      install -m 644 "$installed" "$support/cn-lyrics-helper.mjs" "$phase2/"
-    fi
-    if [[ "$1" == "install" && -e "$owned" && ! -d "$phase3" && -f "$support/cn-lyrics-helper.mjs" ]] \
-      && grep -Fq 'window.SpicyLyricsPlus = window.SpicyLyricsCNFallback' "$installed" \
-      && ! grep -Fq 'spicy-lyrics-plus:upstream-i18n:v1' "$installed"; then
-      install -d -m 700 "$phase3"
-      install -m 644 "$installed" "$support/cn-lyrics-helper.mjs" "$phase3/"
-    fi
-    install -m 644 "$source_dir/$name" "$installed"
-    touch "$owned"
-    if [[ "$mode" != "--extension-only" ]]; then
-      install -d -m 700 "$support/vendor" "$HOME/Library/LaunchAgents"
-      install -m 644 "$source_dir/$name" "$source_dir/cn-lyrics-helper.mjs" "$support/"
-      install -m 644 "$project/vendor/"* "$support/vendor/"
-      launchctl bootout "$gui/$label" >/dev/null 2>&1 || true
-      /usr/bin/plutil -create xml1 "$plist"
-      /usr/bin/plutil -insert Label -string "$label" "$plist"
-      /usr/bin/plutil -insert ProgramArguments -json '[]' "$plist"
-      /usr/bin/plutil -insert ProgramArguments.0 -string "$node" "$plist"
-      /usr/bin/plutil -insert ProgramArguments.1 -string "$support/cn-lyrics-helper.mjs" "$plist"
-      /usr/bin/plutil -insert RunAtLoad -bool YES "$plist"
-      /usr/bin/plutil -insert KeepAlive -bool YES "$plist"
-      /usr/bin/plutil -insert LimitLoadToSessionType -string Aqua "$plist"
-      /usr/bin/plutil -lint "$plist"
-      launchctl bootstrap "$gui" "$plist"
-    elif [[ -e "$plist" && -e "$owned" ]]; then
-      launchctl bootout "$gui/$label" >/dev/null 2>&1 || true
-      rm -f "$plist"
+    rm -f "$backup"
+    apply || true
+    return 1
+  fi
+  rm -f "$backup"
+  echo "Spicy Lyrics Plus installed. Reopen Spotify."
+}
+
+remove_extension() {
+  local mode="$1" previous
+  [[ -f "$old_registrations" ]] || { echo "No installation managed by this script." >&2; return 1; }
+  register "$name-"
+  if [[ "$mode" == rollback ]]; then
+    while IFS= read -r previous; do
+      case "$previous" in "$original"|"$companion") register "$previous";; esac
+    done < "$old_registrations"
+  fi
+  if ! apply; then
+    if [[ "$mode" == rollback ]]; then
+      while IFS= read -r previous; do
+        case "$previous" in "$original"|"$companion") register "$previous-";; esac
+      done < "$old_registrations"
     fi
     register "$name"
-    "$spicetify" -n apply
-    echo "已应用。重新打开 Spotify 后即可使用。"
+    apply || true
+    return 1
+  fi
+  rm -f "$installed" "$old_registrations"
+  echo "Reopen Spotify to apply the extension change. Lyrics and settings are retained."
+}
+
+case "${1:-}" in
+  install)
+    [[ "$#" -le 2 ]] || exit 2
+    install_extension "${2:-}"
     ;;
-  rollback)
-    [[ -e "$owned" ]] || { echo "没有找到本脚本安装的扩展"; exit 1; }
-    register "$name-"
-    "$spicetify" -n apply
-    launchctl bootout "$gui/$label" >/dev/null 2>&1 || true
-    rm -f "$plist" "$installed" "$owned" "$support/$name" "$support/cn-lyrics-helper.mjs" \
-      "$support/vendor/qrc-codec.mjs" "$support/vendor/qrc-decoder-LICENSE.txt" "$support/vendor/lrcmux-LICENSE.txt" \
-      "$support/vendor/opencc-LICENSE.txt" "$support/vendor/pako-LICENSE.txt" "$support/vendor/pako-Zlib-LICENSE.txt" \
-      "$support/vendor/wanakana-LICENSE.txt" "$support/vendor/spicy-lyrics-LICENSE.txt"
-    echo "已撤销扩展和助手。重新打开 Spotify 后生效。"
+  uninstall|rollback)
+    [[ "$#" -eq 1 ]] || exit 2
+    remove_extension "$1"
+    ;;
+  helper)
+    [[ "$#" -eq 2 ]] || exit 2
+    exec "$project/scripts/helper-macos.sh" "$2"
     ;;
   *)
-    echo "用法：$0 install [--extension-only] | restore-phase1 | restore-phase2 | restore-phase3 | rollback" >&2
+    echo "Usage: $0 install [--replace-existing] | uninstall | rollback | helper install | helper uninstall" >&2
     exit 2
     ;;
 esac

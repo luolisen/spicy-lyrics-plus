@@ -1,93 +1,92 @@
 #!/usr/bin/env python3
-"""Build a deterministic release archive from explicit project paths."""
+"""Build deterministic standalone and optional-helper archives from explicit paths."""
 
 import argparse
 import gzip
 import hashlib
 import json
-import pathlib
+from pathlib import Path
 import tarfile
 import tempfile
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-FILES = (
-    ".gitignore",
-    "README.md",
-    "README.zh-CN.md",
-    "README.zh-TW.md",
-    "CHANGELOG.md",
-    "SECURITY.md",
-    "THIRD_PARTY_NOTICES.md",
-    "LICENSE",
-    "LICENSE-SCOPE.md",
-    "fallback.test.mjs",
-    "i18n.test.mjs",
-    "upstream.test.mjs",
-    "release-hardening.test.mjs",
-    "manage.sh",
-    "package.json",
-    "package-lock.json",
-    "spicy-lyrics-cn-fallback.mjs",
-    "dist/spicy-lyrics-cn-fallback.mjs",
-    "dist/cn-lyrics-helper.mjs",
-)
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+EXE = {"manage.sh", "scripts/macos.sh", "scripts/helper-macos.sh"}
+HELPER = {
+    "LICENSE", "LICENSE-SCOPE.md", "THIRD_PARTY_NOTICES.md", "package.json", "package-lock.json",
+    "dist/cn-lyrics-helper.mjs", "docs/HELPER.md", "scripts/helper-macos.sh",
+}
+MAIN = HELPER | {
+    ".gitattributes", ".gitignore", "README.md", "README.zh-CN.md", "README.zh-TW.md", "CHANGELOG.md", "SECURITY.md",
+    "manage.sh", "manifest.json", "builds/spicy-lyrics-plus.mjs",
+}
 TREES = {
     ".github/ISSUE_TEMPLATE": {".yml"},
     "assets/brand": {".png", ".svg"},
     "docs": {".md"},
+    "engine": {".ts", ".tsx", ".css", ".scss", ".json", ".mjs"},
     "scripts": {".mjs", ".py", ".sh"},
-    "src": {".mjs", ".css", ".json"},
+    "src": {".mjs", ".json"},
     "vendor": {".mjs", ".txt"},
 }
-EXECUTABLES = {"manage.sh", "scripts/macos.sh"}
+HELPER_SOURCES = {
+    "src/helper.mjs", "src/helper-contract.mjs", "src/core.mjs",
+    "src/credit-markers.mjs", "src/edition-markers.mjs", "src/transliteration.mjs",
+}
 
 
-def members():
-    paths = [ROOT / name for name in FILES]
-    for directory, suffixes in TREES.items():
-        paths.extend(
-            path for path in (ROOT / directory).rglob("*")
-            if path.is_file() and path.suffix in suffixes
-            and all(not part.startswith(".") for part in path.relative_to(ROOT / directory).parts)
-        )
-    for path in sorted(paths):
+def paths(kind):
+    result = set(MAIN if kind == "standalone" else HELPER | HELPER_SOURCES)
+    for directory in (TREES if kind == "standalone" else ("vendor",)):
+        for path in (ROOT / directory).rglob("*"):
+            relative = path.relative_to(ROOT)
+            if path.is_file() and path.suffix in TREES[directory] and not any(
+                part.startswith(".") for part in relative.parts if part != ".github"
+            ):
+                result.add(relative.as_posix())
+    if kind == "standalone":
+        result.update(path.name for path in ROOT.glob("*.test.mjs"))
+    for name in sorted(result):
+        path = ROOT / name
         if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(ROOT):
-            raise ValueError(f"Expected a regular project file: {path.relative_to(ROOT)}")
-        yield path
+            raise ValueError(f"Expected a regular project file: {name}")
+        yield name, path
 
 
-def main():
-    version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=pathlib.Path,
-                        default=ROOT / "dist" / f"spicy-lyrics-plus-{version}.tar.gz")
-    output = parser.parse_args().output
-    if not output.name.endswith(".tar.gz"):
-        parser.error("--output must have a .tar.gz extension")
-    paths = list(members())
+def package(kind, folder):
+    base = f"spicy-lyrics-plus-{VERSION}" + ("-helper" if kind == "helper" else "")
+    output = folder / (base + ".tar.gz")
     output.parent.mkdir(parents=True, exist_ok=True)
-    stream = tempfile.NamedTemporaryFile(dir=output.parent, prefix=".plus-release-", delete=False)
-    temporary = pathlib.Path(stream.name)
+    handle = tempfile.NamedTemporaryFile(dir=output.parent, prefix=".plus-release-", delete=False)
+    temporary = Path(handle.name)
     try:
-        with stream:
-            with gzip.GzipFile(filename="", mode="wb", fileobj=stream, mtime=0) as compressed:
-                with tarfile.open(fileobj=compressed, mode="w|", format=tarfile.USTAR_FORMAT) as archive:
-                    for path in paths:
-                        relative = path.relative_to(ROOT).as_posix()
-                        info = tarfile.TarInfo(f"spicy-lyrics-plus-{version}/{relative}")
-                        info.size = path.stat().st_size
-                        info.mode = 0o755 if relative in EXECUTABLES else 0o644
-                        with path.open("rb") as source:
-                            archive.addfile(info, source)
+        with handle, gzip.GzipFile(filename="", mode="wb", fileobj=handle, mtime=0) as compressed:
+            with tarfile.open(fileobj=compressed, mode="w|", format=tarfile.USTAR_FORMAT) as archive:
+                for name, path in paths(kind):
+                    info = tarfile.TarInfo(f"{base}/{name}")
+                    info.size = path.stat().st_size
+                    info.mode = 0o755 if name in EXE else 0o644
+                    with path.open("rb") as source:
+                        archive.addfile(info, source)
         temporary.chmod(0o644)
         temporary.replace(output)
     finally:
         temporary.unlink(missing_ok=True)
-    with output.open("rb") as stream:
+    with output.open("rb") as source:
         digest = hashlib.sha256()
-        for chunk in iter(lambda: stream.read(128 * 1024), b""):
+        for chunk in iter(lambda: source.read(128 * 1024), b""):
             digest.update(chunk)
-        print(f"{digest.hexdigest()}  {output.name}")
+    return f"{digest.hexdigest()}  {output.name}"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "dist")
+    folder = parser.parse_args().output_dir
+    checksums = "\n".join(package(kind, folder) for kind in ("standalone", "helper")) + "\n"
+    (folder / "SHA256SUMS").write_text(checksums, encoding="utf-8")
+    print(checksums, end="")
 
 
 if __name__ == "__main__":

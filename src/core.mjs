@@ -501,7 +501,7 @@ export async function searchLrclib(track, signal, manual = false) {
       try {
         songs = await getJson(endpoint, query.broad ? { q: query.title + " " + (query.artists[0] ?? "") }
           : { track_name: query.title, artist_name: query.artists[0] }, signal,
-        { headers: { "Lrclib-Client": "Spicy Lyrics Plus/0.4.1-rc.1 (https://github.com/luolisen/spicy-lyrics-plus)" } });
+        { headers: { "Lrclib-Client": "Spicy Lyrics Plus/0.5.0 (https://github.com/luolisen/spicy-lyrics-plus)" } });
       } catch (error) {
         if (error.status === 429) lrclibCooldown.set(endpoint, Date.now() + error.retryMs);
         throw error;

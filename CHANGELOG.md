@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 standalone
+
+- Bundled the pinned Spicy Lyrics 6.5.10 engine with local Spring and Bloom rendering, settings, TTML Manager, playback controls and the popup.
+- Integrated provider selection, diagnostics, the ten language catalogs and the Dock heart directly into the engine.
+- Added separate settings, lyrics storage, migration, rollback and an optional loopback helper on port 17847.
+- Removed original service authentication and the remote loader. Prepared local packages and Marketplace metadata.
+
 ## 0.4.1-rc.1
 
 - Bound JSON responses while reading and cancel oversized bodies.

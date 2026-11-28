@@ -1,20 +1,14 @@
-# Verified compatibility / 已验证组合
+# Standalone compatibility / 独立版兼容性
 
-| Component | Verified combination |
+Plus 0.5.0 ships the Spicy Lyrics 6.5.10 renderer source and runs inside Spotify Desktop with Spicetify. The bundled renderer is pinned to upstream commit [`1c02f47`](https://github.com/Spikerko/spicy-lyrics/tree/1c02f47cd64ed8c34bb76dd8ff00755db9d1d66f). Plus settings and update checks use the Plus version and repository.
+
+| Platform | Status |
 | --- | --- |
-| Plus | 0.4.0 |
-| macOS | ARM64 |
-| Spotify | 1.3.9.2055 |
-| Spicetify | 2.46.7 |
-| Spicy Lyrics | 6.5.10 |
-| Node.js | 24.22.2 tested; 22+ required by the helper |
+| macOS ARM64 | Tested with an isolated Spotify 1.3.9.2055 copy and a clean Spicetify 2.46.7 configuration |
+| Windows, Linux, Intel macOS | Manual installation provided. Live validation pending |
+| Spotify mobile or web player | Requires the desktop client's Spicetify runtime |
+| Optional helper | Node.js 22+ |
 
-The upstream version is verified from the live plugin. Open the original Settings → About, then run `window.SpicyLyricsPlusUI.status()` in Spotify DevTools. The result reports `verified`, `unverified`, or `unknown`.
+Use [standalone validation](STANDALONE-TESTS.md) for individual results. See [migration and rollback](MIGRATION-0.5.0.md) before switching from the original or the 0.4.x companion.
 
-- **Unverified:** the native UI layer translates only recognized labels, leaves unknown strings in English, and disables the supplemental localized settings index. The original interface and its English search remain available.
-- **Unknown:** the version has not been read yet. Open About to verify it. Until a different version is identified, the supplemental index can still be available.
-- Dock and lyrics fallback are independent. If the layout or refresh interface changes, use the corresponding avatar-menu switch while validating the new combination. Plus does not upgrade, synchronize or patch the upstream build automatically.
-
-Windows, Linux and the independent lyric popup remain unverified. For the existing macOS acceptance evidence see [0.4.0 tests](STAGE4-TESTS.md).
-
-原版版本未核实时，先到「原版设置 → 关于」读取实际安装版本。检测到未验证版本后，附加本地语搜索安全降级，原版英文搜索仍可用。歌词补全、Dock 和原版界面翻译可分别关闭。Plus 不联动升级上游。
+独立版只需 Spotify 桌面版与 Spicetify。原版 6.5.10 的渲染源码已随包构建。Windows、Linux 和 Intel Mac 提供手动安装，等待实机验收。
