@@ -1,8 +1,14 @@
 # Showcase / 实机展示
 
-The 0.5.0 Marketplace preview is a screenshot of the active standalone settings pane in the isolated Spotify Desktop test. The upper-left brand mark uses the Plus waveform SVG embedded in the bundle. The image is cropped to the settings panel.
+The screenshots show the released Plus 0.5.0 build running in an isolated Spotify Desktop client. All three languages use the same 1440 × 900 viewport, Bloom renderer, background, layout and playback position. The fullscreen captures use an original English TTML demo, with demo cover art and track labels. The settings captures are cropped to the 899 × 669 settings panel.
 
-![Plus 0.5.0 在 Spotify 桌面版内的设置面板](../assets/media/standalone-settings.png)
+| Interface | Fullscreen lyrics | Settings |
+| --- | --- | --- |
+| English | [Fullscreen](../assets/media/fullscreen-en.png) | [Settings and Marketplace preview](../assets/media/settings-en.png) |
+| 简体中文 | [全屏歌词](../assets/media/fullscreen-zh-CN.png) | [简体中文设置](../assets/media/settings-zh-CN.png) |
+| 繁體中文 | [全螢幕歌詞](../assets/media/fullscreen-zh-TW.png) | [繁體中文設定](../assets/media/settings-zh-TW.png) |
+
+[已知界面本地化问题](KNOWN-ISSUES.md)
 
 The 0.4.0 desktop review covered fullscreen word-synced lyrics, Chinese DJ-style fallback with original demo lyrics, the Simplified Chinese Spicy Lyrics settings, live language switching, the Dock Like button, and diagnostics with manual candidate selection. Local review captures are kept out of the public distribution. See the [desktop verification notes](STAGE4-TESTS.md) and the [release audit](RELEASE-AUDIT.md).
 

@@ -15,7 +15,7 @@
 
 本專案是非官方獨立衍生版本，基於 [Spicy Lyrics 6.5.10](https://github.com/Spikerko/spicy-lyrics/tree/6.5.10) 獨立維護，Spring 和 Bloom 算繪器會一起建置與發行。安裝 Plus 只需要 Spotify 桌面版和 Spicetify。
 
-<p align="center"><img src="assets/media/standalone-settings.png" width="860" alt="Spotify 桌面版中實際執行的 Plus 設定"></p>
+<p align="center"><img src="assets/media/fullscreen-zh-TW.png" width="860" alt="繁體中文介面下的全螢幕歌詞效果"></p>
 
 ## 歌詞體驗
 
@@ -28,6 +28,8 @@
 | **使用自備歌詞** | 在原版「歌詞管理器」暫時匯入 TTML，或將檔案存入本機歌詞庫。手動匯入或指定的歌詞，優先於 Plus 自動配對。 |
 
 介面支援英語、簡體中文、繁體中文、日語、韓語、俄語、西班牙語、德語、法語和巴西葡萄牙語。
+
+<p align="center"><img src="assets/media/settings-zh-TW.png" width="860" alt="Plus 繁體中文設定介面"></p>
 
 ## 如何選擇歌詞
 

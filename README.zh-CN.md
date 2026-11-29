@@ -15,7 +15,7 @@
 
 本项目是非官方独立派生版本，基于 [Spicy Lyrics 6.5.10](https://github.com/Spikerko/spicy-lyrics/tree/6.5.10) 独立维护，Spring 和 Bloom 渲染器随包构建。安装 Plus 只需 Spotify 桌面版和 Spicetify。
 
-<p align="center"><img src="assets/media/standalone-settings.png" width="860" alt="Spotify 桌面版中实际运行的 Plus 设置"></p>
+<p align="center"><img src="assets/media/fullscreen-zh-CN.png" width="860" alt="简体中文界面下的全屏歌词效果"></p>
 
 ## 歌词体验
 
@@ -28,6 +28,8 @@
 | **使用自己的歌词** | 在原版「歌词管理器」临时导入 TTML，或把它保存到本地库。手工导入及手动指定的歌词始终优先于 Plus 自动匹配。 |
 
 界面支持英语、简体中文、繁体中文、日语、韩语、俄语、西班牙语、德语、法语和巴西葡萄牙语。
+
+<p align="center"><img src="assets/media/settings-zh-CN.png" width="860" alt="Plus 简体中文设置界面"></p>
 
 ## 如何选择歌词
 

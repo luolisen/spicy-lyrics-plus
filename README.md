@@ -15,7 +15,7 @@
 
 This is an unofficial derivative of [Spicy Lyrics 6.5.10](https://github.com/Spikerko/spicy-lyrics/tree/6.5.10), with the Spring and Bloom renderer source bundled locally. Install Plus alongside Spotify Desktop and Spicetify.
 
-<p align="center"><img src="assets/media/standalone-settings.png" width="860" alt="Standalone settings running inside Spotify Desktop"></p>
+<p align="center"><img src="assets/media/fullscreen-en.png" width="860" alt="Fullscreen lyrics in the English Plus interface"></p>
 
 ## The lyrics experience
 
@@ -28,6 +28,8 @@ This is an unofficial derivative of [Spicy Lyrics 6.5.10](https://github.com/Spi
 | **Bring your own lyrics** | Open **Lyrics Manager** to import TTML temporarily or keep it in the local library. A manual import or a manually selected result takes priority over automatic Plus matches. |
 
 Available interface languages are English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Russian, Spanish, German, French and Brazilian Portuguese.
+
+<p align="center"><img src="assets/media/settings-en.png" width="860" alt="Plus settings in English"></p>
 
 ## How lyrics are selected
 

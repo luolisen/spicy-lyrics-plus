@@ -1,7 +1,7 @@
 {
   "name": "Spicy Lyrics Plus",
   "description": "Standalone lyrics for Spotify Desktop with Spring and Bloom, word timing, a floating window, multiple lyric sources and ten interface languages.",
-  "preview": "assets/media/standalone-settings.png",
+  "preview": "assets/media/settings-en.png",
   "main": "builds/spicy-lyrics-plus.mjs",
   "readme": "README.md",
   "authors": [
