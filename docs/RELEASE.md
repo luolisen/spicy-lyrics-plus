@@ -1,14 +1,14 @@
-# Spicy Lyrics Plus 0.5.0 standalone build
+# Spicy Lyrics Plus 0.5.1 standalone build
 
 ## Download
 
-The 0.5.0 build is prepared for local review. The public release channel still carries [0.4.1-rc.1](https://github.com/luolisen/spicy-lyrics-plus/releases/tag/v0.4.1-rc.1), the previous companion extension.
+Download the standalone module or installer archive from [v0.5.1](https://github.com/luolisen/spicy-lyrics-plus/releases/tag/v0.5.1).
 
 | Local build artifact | Contents |
 | --- | --- |
 | `dist/spicy-lyrics-plus.mjs` | Same prebuilt entry as the Marketplace manifest |
-| `dist/spicy-lyrics-plus-0.5.0.tar.gz` | Standalone module, optional helper, license notices, complete source and installer |
-| `dist/spicy-lyrics-plus-0.5.0-helper.tar.gz` | Optional Node.js helper, installation instructions and corresponding helper source |
+| `dist/spicy-lyrics-plus-0.5.1.tar.gz` | Standalone module, optional helper, license notices, complete source and installer |
+| `dist/spicy-lyrics-plus-0.5.1-helper.tar.gz` | Optional Node.js helper, installation instructions and corresponding helper source |
 | `dist/SHA256SUMS` | SHA-256 checksums for the module and both archives |
 
 ## Reproduce
@@ -27,4 +27,4 @@ python3 scripts/package-release.py
 
 ## Marketplace
 
-The root [manifest](../manifest.json) points directly to the bundled `builds/spicy-lyrics-plus.mjs` and the [desktop preview](../assets/media/settings-en.png). Marketplace resolves the files from the repository branch and loads a GitHub-hosted `.mjs` entry as a module. The `spicetify-extensions` topic enables public discovery. The public topic, branch and Release await publication approval. Search and install from the public catalog are checked after indexing. [Marketplace procedure](MARKETPLACE.md) · [Release notes](RELEASE-NOTES-0.5.0.md) · [Authorization review](RELEASE-GATE-0.5.0.md)
+The root [manifest](../manifest.json) points to the bundled `builds/spicy-lyrics-plus.mjs` and the [desktop preview](../assets/media/settings-en.png). Marketplace resolves these files from the repository branch and uses the `spicetify-extensions` topic for discovery. The same bundled module is attached to the GitHub Release. [Marketplace procedure](MARKETPLACE.md) · [v0.5.1 release notes](RELEASE-NOTES-0.5.1.md)

@@ -1,9 +1,10 @@
 # Changelog
 
-## 0.5.1 candidate
+## 0.5.1
 
-- Present a one-time notice for the original Spicy Lyrics data transfer. Allowing the service joins the default lookup immediately, and revoking access stops its current requests and session timers.
+- Present a one-time, localized welcome and consent dialog for the original Spicy Lyrics data transfer. The dialog follows the current cover palette, supports keyboard navigation and respects reduced motion. Allowing the service joins the default lookup immediately, and revoking access stops its current requests and session timers.
 - Show the first reliable result in Quality first mode while other sources are querying, then apply the best verified timing. Continue to use running compatible helpers automatically for the three additional providers.
+- Correct the Simplified Chinese label for Advanced settings to 高级.
 
 ## 0.5.0 standalone
 
