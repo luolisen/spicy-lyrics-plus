@@ -1905,7 +1905,7 @@ ${paragraphs}
             endpoint,
             query.broad ? { q: query.title + " " + (query.artists[0] ?? "") } : { track_name: query.title, artist_name: query.artists[0] },
             signal2,
-            { headers: { "Lrclib-Client": "Spicy Lyrics Plus/0.5.0 (https://github.com/luolisen/spicy-lyrics-plus)" } }
+            { headers: { "Lrclib-Client": "Spicy Lyrics Plus/0.5.1 (https://github.com/luolisen/spicy-lyrics-plus)" } }
           );
         } catch (error) {
           if (error.status === 429) lrclibCooldown.set(endpoint, Date.now() + error.retryMs);
@@ -2083,6 +2083,11 @@ ${paragraphs}
     if (value != null) map2.set(uri, value);
     return write(key, Object.fromEntries([...map2].slice(-max)));
   }
+  function setNativeUpstreamEnabled(enabled) {
+    if (typeof enabled !== "boolean" || !write("nativeUpstream", enabled)) return false;
+    $nativeUpstreamConsent.set(enabled);
+    return true;
+  }
   function getPin(track) {
     const pin = read(entryKeys.pins, {})[track.uri];
     return pin?.schema === 3 && pin.fingerprint === fingerprint(track) && validResult(pin.result) ? pin.result : null;
@@ -2172,10 +2177,23 @@ ${paragraphs}
     helperSearch = searchHelper,
     includeHelper = true,
     upstreamSearch,
-    cachedFallback
+    cachedFallback,
+    onFirstResult
   } = {}) {
     const results = { choices: [], reports: {} };
     let upstream;
+    let previewed = false;
+    const bestResult = () => {
+      const external = chooseResult(results.choices, policy.mode, policy.priority);
+      return upstream && (!external || policy.mode === "original" || policy.mode === "quality" && RANK[upstream.timing] >= RANK[external.timing]) ? upstream : external;
+    };
+    function publishFirst() {
+      if (!onFirstResult || previewed || manual || policy.mode !== "quality" || parentSignal.aborted) return;
+      const best2 = bestResult();
+      if (!best2) return;
+      previewed = true;
+      onFirstResult(best2);
+    }
     async function query(provider, method, timeout) {
       const signal = AbortSignal.any([parentSignal, AbortSignal.timeout(timeout)]);
       try {
@@ -2185,10 +2203,12 @@ ${paragraphs}
       } catch (error) {
         results.reports[provider] = { state: sourceState(error, signal), candidates: [] };
       }
+      publishFirst();
     }
     async function queryExternal() {
       if (cachedFallback) {
         results.choices.push(cachedFallback);
+        publishFirst();
       } else if (!manual && policy.mode === "original") {
         await query("lrclib", publicSearch, 4900);
         if (includeHelper && !chooseResult(results.choices, policy.mode, policy.priority) && !parentSignal.aborted) {
@@ -2210,6 +2230,7 @@ ${paragraphs}
       } catch (error) {
         results.reports["spicy-upstream"] = { state: sourceState(error, signal) };
       }
+      publishFirst();
     }
     if (manual || policy.mode === "quality") {
       await Promise.all([queryExternal(), queryUpstream()]);
@@ -2220,14 +2241,13 @@ ${paragraphs}
       await queryExternal();
       if (!chooseResult(results.choices, policy.mode, policy.priority)) await queryUpstream();
     }
-    const external = chooseResult(results.choices, policy.mode, policy.priority);
-    const best = upstream && (!external || policy.mode === "original" || policy.mode === "quality" && RANK[upstream.timing] >= RANK[external.timing]) ? upstream : external;
+    const best = bestResult();
     const publicState = results.reports.lrclib?.state;
     const states = Object.entries(results.reports).filter(([id, value]) => id !== "cn" || value.state !== "unavailable").map(([, value]) => value.state);
     const state3 = best ? "matched" : ["queued", "review", "no-match", "timeout", "parse-error", "rate-limited", "unauthorized", "unavailable"].find((entry) => states.includes(entry)) ?? publicState ?? "no-lyrics";
     return { ...results, best, state: state3 };
   }
-  async function loadRecording(track, signal, { online = true, upstreamSearch } = {}) {
+  async function loadRecording(track, signal, { online = true, upstreamSearch, onFirstResult } = {}) {
     if (!track) return { state: "disabled", best: null };
     const policy = readPolicy();
     const pinned = getPin(track);
@@ -2243,7 +2263,7 @@ ${paragraphs}
     if (!online) return { state: "offline", best: null };
     $lookup.set({ uri: track.uri, state: "searching" });
     const cachedFallback = canReuse ? cached.result : void 0;
-    const outcome = await findLyrics(track, signal, { policy, includeHelper, upstreamSearch, cachedFallback });
+    const outcome = await findLyrics(track, signal, { policy, includeHelper, upstreamSearch, cachedFallback, onFirstResult });
     if (!signal.aborted && validResult(outcome.best) && outcome.best !== cachedFallback) {
       const helperParticipated = includeHelper && !outcome.reports.cn;
       cachePut(track, policy, outcome.best, helperParticipated);
@@ -2255,7 +2275,7 @@ ${paragraphs}
     const transient = ["offline", "timeout", "rate-limited", "unavailable", "unauthorized", "parse-error"];
     return transient.includes(outcome.state) || Object.entries(outcome.reports ?? {}).some(([provider, { state: state3 }]) => transient.includes(state3) && !(provider === "cn" && state3 === "unavailable"));
   }
-  var DAY, NS, DEFAULT_ORDER, HELPER_ENDPOINTS, HELPER_RETRY_MS, unavailableUntil, TRACK_URI, entryKeys, $lookup, getAliases, saveAliases, getOffset, saveOffset, clearCache, lookupEnabled, setLookupEnabled, helperEnabled, setHelperEnabled, nativeUpstreamEnabled, setNativeUpstreamEnabled, searchPublic;
+  var DAY, NS, DEFAULT_ORDER, HELPER_ENDPOINTS, HELPER_RETRY_MS, unavailableUntil, TRACK_URI, entryKeys, $lookup, $nativeUpstreamConsent, getAliases, saveAliases, getOffset, saveOffset, clearCache, lookupEnabled, setLookupEnabled, helperEnabled, setHelperEnabled, nativeUpstreamConsent, nativeUpstreamEnabled, searchPublic;
   var init_lyrics = __esm({
     "engine/src/plus/lyrics.mjs"() {
       init_nanostores();
@@ -2270,6 +2290,7 @@ ${paragraphs}
       TRACK_URI = /^spotify:track:[a-zA-Z0-9]{22}$/;
       entryKeys = { policy: "policy", aliases: "aliases", pins: "pins", offsets: "offsets", cache: "cache" };
       $lookup = atom(null);
+      $nativeUpstreamConsent = atom(null);
       getAliases = (uri) => read(entryKeys.aliases, {})[uri] ?? { title: "", artists: [] };
       saveAliases = (uri, value) => updateMap(entryKeys.aliases, uri, value, 160);
       getOffset = (uri) => read(entryKeys.offsets, {})[uri] ?? 0;
@@ -2282,8 +2303,11 @@ ${paragraphs}
         unavailableUntil.clear();
         return write("helperEnabled", value);
       };
-      nativeUpstreamEnabled = () => read("nativeUpstream", false) === true;
-      setNativeUpstreamEnabled = (enabled) => write("nativeUpstream", enabled);
+      nativeUpstreamConsent = () => {
+        const choice = read("nativeUpstream", null);
+        return typeof choice === "boolean" ? choice : null;
+      };
+      nativeUpstreamEnabled = () => nativeUpstreamConsent() === true;
       searchPublic = async (track, signal, manual) => {
         const { choices, ...report } = await searchLrclib(track, signal, manual);
         return { reports: { lrclib: report }, choices };
@@ -2859,7 +2883,10 @@ ${paragraphs}
         "source.lrclib": "LRCLIB",
         "source.cn": "Local lyrics helper",
         "source.spicy-upstream": "Spicy Lyrics upstream",
-        upstreamRestart: "Uses your Spotify login token with Spicy Lyrics. Restart Spotify to apply this setting.",
+        upstreamDisclosure: "To look up lyrics, Plus sends your current Spotify access token and the track ID to api.spicylyrics.org. Allowing this source adds it to automatic lyrics lookup immediately. You can turn it off in Lyrics diagnostics and corrections.",
+        upstreamAllow: "Allow and use automatically",
+        upstreamSkip: "Continue without this source",
+        upstreamLater: "Decide later",
         "state.queued": "Waiting for upstream",
         "source.unknown": "Unknown provider",
         "state.unauthorized": "Authorization required",
@@ -2965,7 +2992,10 @@ ${paragraphs}
         "source.lrclib": "LRCLIB",
         "source.cn": "\u672C\u673A\u67E5\u8BCD\u52A9\u624B",
         "source.spicy-upstream": "Spicy Lyrics \u4E0A\u6E38",
-        upstreamRestart: "\u4F7F\u7528 Spotify \u767B\u5F55\u4EE4\u724C\u5411 Spicy Lyrics \u67E5\u8BE2\u3002\u66F4\u6539\u540E\u91CD\u542F Spotify \u751F\u6548\u3002",
+        upstreamDisclosure: "\u4E3A\u4E86\u67E5\u627E\u6B4C\u8BCD\uFF0CPlus \u4F1A\u5C06\u4F60\u5F53\u524D\u7684 Spotify \u8BBF\u95EE\u4EE4\u724C\u548C\u66F2\u76EE ID \u53D1\u9001\u5230 api.spicylyrics.org\u3002\u6388\u6743\u540E\uFF0C\u8BE5\u6765\u6E90\u4F1A\u7ACB\u5373\u53C2\u4E0E\u81EA\u52A8\u67E5\u8BCD\u3002\u4F60\u53EF\u4EE5\u5728\u300C\u6B4C\u8BCD\u8BCA\u65AD\u4E0E\u7EA0\u9519\u300D\u4E2D\u5173\u95ED\u3002",
+        upstreamAllow: "\u6388\u6743\u5E76\u81EA\u52A8\u4F7F\u7528",
+        upstreamSkip: "\u6682\u4E0D\u4F7F\u7528\u6B64\u6765\u6E90",
+        upstreamLater: "\u7A0D\u540E\u51B3\u5B9A",
         "state.queued": "\u7B49\u5F85\u4E0A\u6E38\u5904\u7406",
         "source.unknown": "\u672A\u77E5\u6B4C\u8BCD\u6765\u6E90",
         "state.unauthorized": "\u672A\u83B7\u6388\u6743",
@@ -3071,7 +3101,10 @@ ${paragraphs}
         "source.lrclib": "LRCLIB",
         "source.cn": "\u672C\u6A5F\u6B4C\u8A5E\u52A9\u624B",
         "source.spicy-upstream": "Spicy Lyrics \u4E0A\u6E38",
-        upstreamRestart: "\u4F7F\u7528 Spotify \u767B\u5165\u6B0A\u6756\u5411 Spicy Lyrics \u67E5\u8A62\u3002\u8B8A\u66F4\u5F8C\u91CD\u65B0\u555F\u52D5 Spotify \u751F\u6548\u3002",
+        upstreamDisclosure: "\u70BA\u4E86\u67E5\u627E\u6B4C\u8A5E\uFF0CPlus \u6703\u5C07\u4F60\u76EE\u524D\u7684 Spotify \u5B58\u53D6\u6B0A\u6756\u548C\u66F2\u76EE ID \u50B3\u9001\u5230 api.spicylyrics.org\u3002\u6388\u6B0A\u5F8C\uFF0C\u6B64\u4F86\u6E90\u6703\u7ACB\u5373\u53C3\u8207\u81EA\u52D5\u67E5\u8A62\u3002\u4F60\u53EF\u4EE5\u5728\u300C\u6B4C\u8A5E\u8A3A\u65B7\u8207\u4FEE\u6B63\u300D\u4E2D\u95DC\u9589\u3002",
+        upstreamAllow: "\u6388\u6B0A\u4E26\u81EA\u52D5\u4F7F\u7528",
+        upstreamSkip: "\u66AB\u4E0D\u4F7F\u7528\u6B64\u4F86\u6E90",
+        upstreamLater: "\u7A0D\u5F8C\u6C7A\u5B9A",
         "state.queued": "\u7B49\u5F85\u4E0A\u6E38\u8655\u7406",
         "source.unknown": "\u672A\u77E5\u6B4C\u8A5E\u4F86\u6E90",
         "state.unauthorized": "\u672A\u53D6\u5F97\u6388\u6B0A",
@@ -3177,7 +3210,10 @@ ${paragraphs}
         "source.lrclib": "LRCLIB",
         "source.cn": "\u30ED\u30FC\u30AB\u30EB\u6B4C\u8A5E\u30D8\u30EB\u30D1\u30FC",
         "source.spicy-upstream": "Spicy Lyrics \u4E0A\u6D41\u30B5\u30FC\u30D3\u30B9",
-        upstreamRestart: "Spotify \u306E\u30ED\u30B0\u30A4\u30F3\u30C8\u30FC\u30AF\u30F3\u3092 Spicy Lyrics \u3078\u306E\u554F\u3044\u5408\u308F\u305B\u306B\u4F7F\u7528\u3057\u307E\u3059\u3002\u5909\u66F4\u306F Spotify \u306E\u518D\u8D77\u52D5\u5F8C\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002",
+        upstreamDisclosure: "\u6B4C\u8A5E\u3092\u691C\u7D22\u3059\u308B\u305F\u3081\u3001Plus \u306F\u73FE\u5728\u306E Spotify \u30A2\u30AF\u30BB\u30B9\u30C8\u30FC\u30AF\u30F3\u3068\u66F2\u306E ID \u3092 api.spicylyrics.org \u306B\u9001\u4FE1\u3057\u307E\u3059\u3002\u8A31\u53EF\u3059\u308B\u3068\u3001\u3053\u306E\u63D0\u4F9B\u5143\u304C\u3059\u3050\u306B\u81EA\u52D5\u691C\u7D22\u306B\u8FFD\u52A0\u3055\u308C\u307E\u3059\u3002\u6B4C\u8A5E\u306E\u8A3A\u65AD\u3068\u4FEE\u6B63\u304B\u3089\u7121\u52B9\u306B\u3067\u304D\u307E\u3059\u3002",
+        upstreamAllow: "\u8A31\u53EF\u3057\u3066\u81EA\u52D5\u3067\u4F7F\u3046",
+        upstreamSkip: "\u3053\u306E\u63D0\u4F9B\u5143\u3092\u4F7F\u308F\u305A\u306B\u7D9A\u3051\u308B",
+        upstreamLater: "\u5F8C\u3067\u6C7A\u3081\u308B",
         "state.queued": "\u4E0A\u6D41\u30B5\u30FC\u30D3\u30B9\u306E\u51E6\u7406\u3092\u5F85\u6A5F\u4E2D",
         "source.unknown": "\u63D0\u4F9B\u5143\u4E0D\u660E",
         "state.unauthorized": "\u8A8D\u8A3C\u304C\u5FC5\u8981",
@@ -3283,7 +3319,10 @@ ${paragraphs}
         "source.lrclib": "LRCLIB",
         "source.cn": "\uB85C\uCEEC \uAC00\uC0AC \uB3C4\uC6B0\uBBF8",
         "source.spicy-upstream": "Spicy Lyrics \uC5C5\uC2A4\uD2B8\uB9BC",
-        upstreamRestart: "Spotify \uB85C\uADF8\uC778 \uD1A0\uD070\uC73C\uB85C Spicy Lyrics\uC5D0 \uC694\uCCAD\uD569\uB2C8\uB2E4. \uBCC0\uACBD \uC0AC\uD56D\uC740 Spotify\uB97C \uB2E4\uC2DC \uC2DC\uC791\uD558\uBA74 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
+        upstreamDisclosure: "Plus\uB294 \uAC00\uC0AC\uB97C \uAC80\uC0C9\uD558\uAE30 \uC704\uD574 \uD604\uC7AC Spotify \uC561\uC138\uC2A4 \uD1A0\uD070\uACFC \uD2B8\uB799 ID\uB97C api.spicylyrics.org\uB85C \uC804\uC1A1\uD569\uB2C8\uB2E4. \uD5C8\uC6A9\uD558\uBA74 \uC774 \uCD9C\uCC98\uAC00 \uC790\uB3D9 \uAC80\uC0C9\uC5D0 \uC989\uC2DC \uCD94\uAC00\uB429\uB2C8\uB2E4. \uAC00\uC0AC \uC9C4\uB2E8 \uBC0F \uC218\uC815\uC5D0\uC11C \uB04C \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+        upstreamAllow: "\uD5C8\uC6A9\uD558\uACE0 \uC790\uB3D9\uC73C\uB85C \uC0AC\uC6A9",
+        upstreamSkip: "\uC774 \uCD9C\uCC98 \uC5C6\uC774 \uACC4\uC18D",
+        upstreamLater: "\uB098\uC911\uC5D0 \uACB0\uC815",
         "state.queued": "\uC5C5\uC2A4\uD2B8\uB9BC \uC751\uB2F5 \uB300\uAE30 \uC911",
         "source.unknown": "\uC54C \uC218 \uC5C6\uB294 \uC81C\uACF5\uC790",
         "state.unauthorized": "\uC778\uC99D \uD544\uC694",
@@ -3389,7 +3428,10 @@ ${paragraphs}
         "source.lrclib": "LRCLIB",
         "source.cn": "\u041B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u043E\u043C\u043E\u0449\u043D\u0438\u043A \u043F\u043E\u0438\u0441\u043A\u0430",
         "source.spicy-upstream": "\u0421\u0435\u0440\u0432\u0438\u0441 Spicy Lyrics",
-        upstreamRestart: "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442 \u0442\u043E\u043A\u0435\u043D \u0432\u0445\u043E\u0434\u0430 Spotify \u0434\u043B\u044F \u0437\u0430\u043F\u0440\u043E\u0441\u043E\u0432 \u043A Spicy Lyrics. \u0427\u0442\u043E\u0431\u044B \u043F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0443, \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435 Spotify.",
+        upstreamDisclosure: "\u0414\u043B\u044F \u043F\u043E\u0438\u0441\u043A\u0430 \u0442\u0435\u043A\u0441\u0442\u043E\u0432 Plus \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442 \u0432\u0430\u0448 \u0442\u0435\u043A\u0443\u0449\u0438\u0439 \u0442\u043E\u043A\u0435\u043D \u0434\u043E\u0441\u0442\u0443\u043F\u0430 Spotify \u0438 \u0438\u0434\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0442\u043E\u0440 \u0442\u0440\u0435\u043A\u0430 \u043D\u0430 api.spicylyrics.org. \u041F\u043E\u0441\u043B\u0435 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u044F \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A \u0441\u0440\u0430\u0437\u0443 \u0434\u043E\u0431\u0430\u0432\u0438\u0442\u0441\u044F \u0432 \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0439 \u043F\u043E\u0438\u0441\u043A. \u0415\u0433\u043E \u043C\u043E\u0436\u043D\u043E \u043E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \u0434\u0438\u0430\u0433\u043D\u043E\u0441\u0442\u0438\u043A\u0438 \u0438 \u0438\u0441\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F \u0442\u0435\u043A\u0441\u0442\u043E\u0432.",
+        upstreamAllow: "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0439 \u043F\u043E\u0438\u0441\u043A",
+        upstreamSkip: "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C \u0431\u0435\u0437 \u044D\u0442\u043E\u0433\u043E \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A\u0430",
+        upstreamLater: "\u0420\u0435\u0448\u0438\u0442\u044C \u043F\u043E\u0437\u0436\u0435",
         "state.queued": "\u041E\u0436\u0438\u0434\u0430\u043D\u0438\u0435 \u043E\u0442\u0432\u0435\u0442\u0430 Spicy Lyrics",
         "source.unknown": "\u041D\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043D\u044B\u0439 \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A",
         "state.unauthorized": "\u0422\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u0430\u0446\u0438\u044F",
@@ -3495,7 +3537,10 @@ ${paragraphs}
         "source.lrclib": "LRCLIB",
         "source.cn": "Asistente local de letras",
         "source.spicy-upstream": "Servicio de Spicy Lyrics",
-        upstreamRestart: "Usa tu token de inicio de sesi\xF3n de Spotify para consultar Spicy Lyrics. Reinicia Spotify para aplicar el cambio.",
+        upstreamDisclosure: "Para buscar letras, Plus env\xEDa tu token de acceso actual de Spotify y el ID de la canci\xF3n a api.spicylyrics.org. Si lo autorizas, esta fuente se suma de inmediato a la b\xFAsqueda autom\xE1tica. Puedes desactivarla en Diagn\xF3stico y correcci\xF3n de letras.",
+        upstreamAllow: "Autorizar y usar autom\xE1ticamente",
+        upstreamSkip: "Continuar sin esta fuente",
+        upstreamLater: "Decidir m\xE1s tarde",
         "state.queued": "Esperando a Spicy Lyrics",
         "source.unknown": "Proveedor desconocido",
         "state.unauthorized": "Se requiere autorizaci\xF3n",
@@ -3601,7 +3646,10 @@ ${paragraphs}
         "source.lrclib": "LRCLIB",
         "source.cn": "Lokaler Liedtexthelfer",
         "source.spicy-upstream": "Spicy-Lyrics-Dienst",
-        upstreamRestart: "Verwendet dein Spotify-Anmeldetoken f\xFCr Anfragen an Spicy Lyrics. Starte Spotify neu, um die \xC4nderung anzuwenden.",
+        upstreamDisclosure: "F\xFCr die Liedtextsuche sendet Plus dein aktuelles Spotify-Zugriffstoken und die Titel-ID an api.spicylyrics.org. Nach deiner Zustimmung nimmt die Quelle sofort an der automatischen Suche teil. In der Liedtextdiagnose kannst du sie wieder deaktivieren.",
+        upstreamAllow: "Erlauben und automatisch verwenden",
+        upstreamSkip: "Ohne diese Quelle fortfahren",
+        upstreamLater: "Sp\xE4ter entscheiden",
         "state.queued": "Warte auf Spicy Lyrics",
         "source.unknown": "Unbekannter Anbieter",
         "state.unauthorized": "Autorisierung erforderlich",
@@ -3707,7 +3755,10 @@ ${paragraphs}
         "source.lrclib": "LRCLIB",
         "source.cn": "Assistant local de paroles",
         "source.spicy-upstream": "Service Spicy Lyrics",
-        upstreamRestart: "Utilise votre jeton de connexion Spotify pour interroger Spicy Lyrics. Red\xE9marrez Spotify pour appliquer ce r\xE9glage.",
+        upstreamDisclosure: "Pour rechercher les paroles, Plus envoie votre jeton d\u2019acc\xE8s Spotify actuel et l\u2019identifiant du titre \xE0 api.spicylyrics.org. Apr\xE8s autorisation, cette source rejoint imm\xE9diatement la recherche automatique. Vous pouvez la d\xE9sactiver dans le diagnostic et la correction des paroles.",
+        upstreamAllow: "Autoriser et utiliser automatiquement",
+        upstreamSkip: "Continuer sans cette source",
+        upstreamLater: "D\xE9cider plus tard",
         "state.queued": "En attente de Spicy Lyrics",
         "source.unknown": "Fournisseur inconnu",
         "state.unauthorized": "Autorisation requise",
@@ -3813,7 +3864,10 @@ ${paragraphs}
         "source.lrclib": "LRCLIB",
         "source.cn": "Assistente local de letras",
         "source.spicy-upstream": "Servi\xE7o do Spicy Lyrics",
-        upstreamRestart: "Usa seu token de login do Spotify para consultar o Spicy Lyrics. Reinicie o Spotify para aplicar a altera\xE7\xE3o.",
+        upstreamDisclosure: "Para buscar letras, o Plus envia seu token de acesso atual do Spotify e o ID da faixa para api.spicylyrics.org. Ao autorizar, a fonte passa a participar imediatamente da busca autom\xE1tica. Voc\xEA pode desativ\xE1-la em Diagn\xF3stico e corre\xE7\xE3o de letras.",
+        upstreamAllow: "Autorizar e usar automaticamente",
+        upstreamSkip: "Continuar sem esta fonte",
+        upstreamLater: "Decidir depois",
         "state.queued": "Aguardando o Spicy Lyrics",
         "source.unknown": "Provedor desconhecido",
         "state.unauthorized": "Autoriza\xE7\xE3o necess\xE1ria",
@@ -9562,7 +9616,7 @@ ${paragraphs}
   var init_config = __esm({
     "engine/project/config.ts"() {
       ProjectName = "spicy-lyrics-plus";
-      ProjectVersion = "0.5.0";
+      ProjectVersion = "0.5.1";
     }
   });
 
@@ -63198,6 +63252,7 @@ ${bgTextLines.join("\n")}` : francText;
       return queries.get("0");
     };
     const token = await Platform_default.GetSpotifyAccessToken();
+    signal.throwIfAborted();
     let result = await runLyricsQuery(token);
     if (result?.httpStatus === 401) {
       Platform_default.InvalidateSpotifyAccessToken(token);
@@ -63213,6 +63268,8 @@ ${bgTextLines.join("\n")}` : francText;
     return result;
   }
   async function lookup(track, signal) {
+    if (!nativeUpstreamEnabled()) return { state: "disabled" };
+    signal = AbortSignal.any([signal, consent.signal]);
     const id = track.uri.match(spotifyTrack)?.[1];
     if (!id) return { state: "no-match" };
     try {
@@ -63247,7 +63304,7 @@ ${bgTextLines.join("\n")}` : francText;
       return { state: "parse-error" };
     }
   }
-  var enabledAtStartup, packer, NativeLyricsStore, spotifyTrack, nativeUpstreamSearch;
+  var consent, packer, NativeLyricsStore, spotifyTrack, getNativeUpstreamSearch;
   var init_UpstreamLyrics = __esm({
     "engine/src/utils/Lyrics/UpstreamLyrics.ts"() {
       init_Platform();
@@ -63258,7 +63315,11 @@ ${bgTextLines.join("\n")}` : francText;
       init_CircuitBreaker();
       init_objpack();
       init_remoteConfig();
-      enabledAtStartup = nativeUpstreamEnabled();
+      consent = new AbortController();
+      $nativeUpstreamConsent.listen((allowed) => {
+        if (allowed) consent = new AbortController();
+        else consent.abort();
+      });
       packer = new SLObjPack();
       NativeLyricsStore = GetExpireStore("SpicyLyricsPlus_LyricsStore_g1", 6, {
         Unit: "Days",
@@ -63267,7 +63328,7 @@ ${bgTextLines.join("\n")}` : francText;
         }
       });
       spotifyTrack = /^spotify:track:([A-Za-z0-9]{22})$/;
-      nativeUpstreamSearch = enabledAtStartup ? lookup : void 0;
+      getNativeUpstreamSearch = () => nativeUpstreamEnabled() ? lookup : void 0;
     }
   });
 
@@ -63470,8 +63531,36 @@ ${bgTextLines.join("\n")}` : francText;
     }
     const track = currentTrack(Spicetify.Player);
     if (!track || track.uri !== uri) return ["unknown-track", 400];
+    const mayApply = () => !signal.aborted && !isStaleFetch(uri) && !HoldsTemporaryUpload(uri) && !!PageContainer;
+    async function prepare(result) {
+      const offset = getOffset(uri);
+      if (result.provider === "spicy-upstream") return forUpstreamRenderer(result, uri, track.durationMs, offset);
+      const parsed = ParseTTML(shiftTtml(result.ttml, track.durationMs, offset));
+      return parsed && { ...parsed, uri, source: result.provider };
+    }
+    let shownEarly;
+    let preview;
     try {
-      const state3 = await loadRecording(track, signal, { online: navigator.onLine, upstreamSearch: nativeUpstreamSearch });
+      const state3 = await loadRecording(track, signal, {
+        online: navigator.onLine,
+        upstreamSearch: getNativeUpstreamSearch(),
+        onFirstResult(result) {
+          if (displayed && RANK[displayed.timing] >= RANK[result.timing]) return;
+          preview = (async () => {
+            const lyrics2 = await prepare(result);
+            if (!lyrics2 || !mayApply()) return;
+            await ProcessLyrics(lyrics2);
+            if (IsEmptyLyrics(lyrics2) || !mayApply() || getPin(track) || await LocalLyricsManager.get(uri) || !mayApply()) return;
+            $currentLyricsData.set(JSON.stringify(lyrics2));
+            $lookup.set({ uri, state: "searching", best: result });
+            lastAnswer = { uri, from: "API" };
+            presentLyrics(lyrics2);
+            shownEarly = result;
+            await ApplyLyrics([lyrics2, 200, uri]);
+          })().catch(() => lyricsLogger.debug("Could not present the preliminary lyric result", uri));
+        }
+      });
+      await preview;
       if (signal.aborted || isStaleFetch(uri)) return null;
       const imported = await LocalLyricsManager.get(uri);
       if (signal.aborted || isStaleFetch(uri)) return null;
@@ -63480,8 +63569,9 @@ ${bgTextLines.join("\n")}` : francText;
         lyrics = { ...imported, uri };
         $lookup.set({ uri, state: "manual-local", source: "ldb" });
       } else {
-        if (retainDuringLookupFailure(displayed, state3)) {
-          $lookup.set({ uri, ...state3, best: displayed });
+        const shown = shownEarly ?? displayed;
+        if (retainDuringLookupFailure(shown, state3)) {
+          $lookup.set({ uri, ...state3, best: shown });
           return null;
         }
         $lookup.set({ uri, ...state3 });
@@ -63499,19 +63589,16 @@ ${bgTextLines.join("\n")}` : francText;
           if (state3.state === "parse-error") return ["unknown-error", 0];
           return ["lyrics-not-found", 404];
         }
-        const offset = getOffset(uri);
-        if (result.provider === "spicy-upstream") {
-          lyrics = forUpstreamRenderer(result, uri, track.durationMs, offset);
-        } else {
-          const raw = shiftTtml(result.ttml, track.durationMs, offset);
-          const parsed = ParseTTML(raw);
-          if (!parsed) return ["unknown-error", 0];
-          lyrics = { ...parsed, uri, source: result.provider };
-        }
+        if (result === shownEarly) return null;
+        lyrics = await prepare(result);
+        if (!lyrics) throw new Error("Unable to parse the selected recording");
       }
       await ProcessLyrics(lyrics);
       if (signal.aborted || isStaleFetch(uri) || HoldsTemporaryUpload(uri)) return null;
-      if (IsEmptyLyrics(lyrics)) return ["lyrics-not-found", 404];
+      if (IsEmptyLyrics(lyrics)) {
+        if (shownEarly || displayed) throw new Error("Unable to render the selected recording");
+        return ["lyrics-not-found", 404];
+      }
       lastAnswer = { uri, from: imported ? "Local DB" : "API" };
       $currentLyricsData.set(JSON.stringify(lyrics));
       presentLyrics(lyrics);
@@ -63521,6 +63608,11 @@ ${bgTextLines.join("\n")}` : francText;
       hideLoaderFor(uri);
       noteFailure(uri, "provider", error);
       lyricsLogger.error("Error fetching Plus lyrics", error);
+      const shown = shownEarly ?? displayed;
+      if (shown) {
+        $lookup.set({ ...$lookup.get(), uri, state: "parse-error", best: shown });
+        return null;
+      }
       return ["unknown-error", 0];
     }
   }
@@ -63604,6 +63696,7 @@ ${bgTextLines.join("\n")}` : francText;
       init_UpstreamLyrics();
       init_spicy_upstream();
       init_PinnedCredits2();
+      init_Applyer();
       lyricsLogger = new Logger_default("Lyrics Pipeline");
       lyricsCacheLogger = new Logger_default("Lyrics Cache");
       LyricsStore = {
@@ -77557,7 +77650,7 @@ ${bgTextLines.join("\n")}` : francText;
         const found = await findLyrics(recording, next.signal, {
           manual: true,
           includeHelper: helperEnabled(),
-          upstreamSearch: nativeUpstreamSearch
+          upstreamSearch: getNativeUpstreamSearch()
         });
         if (!next.signal.aborted) setResults(found);
       } finally {
@@ -77676,7 +77769,8 @@ ${bgTextLines.join("\n")}` : francText;
     const [policy, setPolicy] = (0, import_react15.useState)(readPolicy);
     const [enabled, setEnabled] = (0, import_react15.useState)(lookupEnabled);
     const [helper, setHelper] = (0, import_react15.useState)(helperEnabled);
-    const [upstream, setUpstream] = (0, import_react15.useState)(nativeUpstreamEnabled);
+    useStore($nativeUpstreamConsent);
+    const upstream = nativeUpstreamEnabled();
     const track = useTrack();
     const lookup2 = useStore($lookup);
     const reports = lookup2?.uri === track?.uri ? lookup2?.reports : void 0;
@@ -77701,9 +77795,8 @@ ${bgTextLines.join("\n")}` : francText;
         update();
       } }) }),
       /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("p", { className: "slp-tools", children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("a", { href: "https://github.com/luolisen/spicy-lyrics-plus/blob/main/docs/HELPER.md", target: "_blank", rel: "noopener noreferrer", children: t("helperGuide") }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: t("source.spicy-upstream"), description: t("upstreamRestart"), children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Toggle2, { checked: upstream, label: t("source.spicy-upstream"), onChange: (value) => {
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: t("source.spicy-upstream"), description: t("upstreamDisclosure"), children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Toggle2, { checked: upstream, label: t("source.spicy-upstream"), onChange: (value) => {
         if (!setNativeUpstreamEnabled(value)) return Spicetify.showNotification(t("storageError"), true);
-        setUpstream(value);
       } }) }),
       /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(Row, { label: t("strategy"), children: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
         Select,
@@ -84894,30 +84987,32 @@ ${source}` : source);
     if (!result || result.httpStatus !== 200) return;
     applyPingConfig(result.data);
   }
-  async function opCreateSession(spotifyToken) {
+  async function opCreateSession(spotifyToken, signal) {
     const getter = await Query(
       [
         { operation: OPERATIONS.createSession, variables: {} },
         { operation: OPERATIONS.pingConfig, variables: {} }
       ],
-      { Authorization: spotifyToken }
+      { Authorization: spotifyToken },
+      { signal }
     );
     absorbPingConfig(getter);
     return unwrap2(getter);
   }
-  async function opRefreshSession(tk, spotifyToken) {
+  async function opRefreshSession(tk, spotifyToken, signal) {
     const getter = await Query(
       [
         { operation: OPERATIONS.refreshSession, variables: { tk } },
         { operation: OPERATIONS.pingConfig, variables: {} }
       ],
-      { Authorization: spotifyToken }
+      { Authorization: spotifyToken },
+      { signal }
     );
     absorbPingConfig(getter);
     return unwrap2(getter);
   }
-  async function opPing(tk) {
-    const getter = await Query([{ operation: OPERATIONS.ping, variables: { tk } }]);
+  async function opPing(tk, signal) {
+    const getter = await Query([{ operation: OPERATIONS.ping, variables: { tk } }], {}, { signal });
     return unwrap2(getter);
   }
   var init_operations = __esm({
@@ -84985,45 +85080,60 @@ ${source}` : source);
         refreshTimer = null;
         recoverTimer = null;
         ensurePromise = null;
+        lifecycle = null;
         recreateBackoffMs = 0;
         createBackoffMs = sessionTuning().backoffBaseMs;
         pingFailures = 0;
         refreshFailures = 0;
         async ensureSession() {
           if (this.ensurePromise) return this.ensurePromise;
-          const run2 = this.runEnsure();
+          const lifecycle = this.lifecycle ??= new AbortController();
+          const run2 = this.runEnsure(lifecycle.signal);
           this.ensurePromise = run2.finally(() => {
-            this.ensurePromise = null;
+            if (this.lifecycle === lifecycle) this.ensurePromise = null;
           });
           return this.ensurePromise;
         }
-        async runEnsure() {
+        stop() {
+          this.lifecycle?.abort();
+          this.lifecycle = null;
+          this.ensurePromise = null;
+          this.clearTimers();
+          clearTk();
+          this.resetCreateBackoff();
+          this.resetRecreateBackoff();
+          this.pingFailures = this.refreshFailures = 0;
+        }
+        async runEnsure(signal) {
           if (getTk()) {
             this.startTimers();
             return;
           }
-          await this.createLoop();
+          await this.createLoop(signal);
         }
-        async createLoop() {
-          while (!getTk()) {
+        async createLoop(signal) {
+          while (!signal.aborted && !getTk()) {
             const token = await this.getSpotifyToken();
+            if (signal.aborted) return;
             if (!token) {
-              await this.sleep(this.nextCreateDelay());
+              await this.sleep(this.nextCreateDelay(), signal);
               continue;
             }
             let result;
             try {
-              result = await opCreateSession(token);
+              result = await opCreateSession(token, signal);
             } catch (error) {
+              if (signal.aborted) return;
               if (error instanceof ServiceUnavailableError) {
                 this.logger.info("createSession suppressed by breaker, waiting it out");
-                await this.sleep(error.retryAfterMs);
+                await this.sleep(error.retryAfterMs, signal);
                 continue;
               }
               this.logger.warn("createSession transport error", error);
-              await this.sleep(this.nextCreateDelay());
+              await this.sleep(this.nextCreateDelay(), signal);
               continue;
             }
+            if (signal.aborted) return;
             const status3 = result.httpStatus;
             if (status3 === SessionStatus.OK && result.data?.tk) {
               setTk(result.data.tk);
@@ -85033,30 +85143,34 @@ ${source}` : source);
             }
             if (status3 === SessionStatus.UPSTREAM_ERROR) {
               this.logger.warn("createSession upstream unavailable, backing off");
-              await this.sleep(this.nextCreateDelay());
+              await this.sleep(this.nextCreateDelay(), signal);
               continue;
             }
             if (status3 === SessionStatus.UNAUTHORIZED) Platform_default.InvalidateSpotifyAccessToken(token);
             this.logger.warn("createSession failed", status3);
-            await this.sleep(this.nextCreateDelay());
+            await this.sleep(this.nextCreateDelay(), signal);
           }
         }
         async refreshTick() {
+          const signal = this.lifecycle?.signal;
           const tk = getTk();
-          if (!tk) return;
+          if (!tk || !signal || signal.aborted) return;
           const token = await this.getSpotifyToken();
+          if (signal.aborted) return;
           if (!token) {
             this.scheduleRefresh(this.nextRefreshFailureDelay());
             return;
           }
           let result;
           try {
-            result = await opRefreshSession(tk, token);
+            result = await opRefreshSession(tk, token, signal);
           } catch (error) {
+            if (signal.aborted) return;
             this.logger.warn("refresh transport error", error);
             this.scheduleRefresh(this.nextRefreshFailureDelay());
             return;
           }
+          if (signal.aborted) return;
           const status3 = result.httpStatus;
           if (status3 === SessionStatus.OK && result.data?.tk) {
             setTk(result.data.tk);
@@ -85080,16 +85194,19 @@ ${source}` : source);
           this.scheduleRefresh(this.nextRefreshFailureDelay());
         }
         async pingTick() {
+          const signal = this.lifecycle?.signal;
           const tk = getTk();
-          if (!tk) return;
+          if (!tk || !signal || signal.aborted) return;
           let result;
           try {
-            result = await opPing(tk);
+            result = await opPing(tk, signal);
           } catch (error) {
+            if (signal.aborted) return;
             this.logger.warn("ping transport error", error);
             this.schedulePing(this.nextPingFailureDelay());
             return;
           }
+          if (signal.aborted) return;
           const status3 = result.httpStatus;
           if (status3 === SessionStatus.OK) {
             markPing(Date.now());
@@ -85195,8 +85312,17 @@ ${source}` : source);
         resetCreateBackoff() {
           this.createBackoffMs = sessionTuning().backoffBaseMs;
         }
-        sleep(ms) {
-          return new Promise((resolve2) => setTimeout(resolve2, ms));
+        sleep(ms, signal) {
+          if (signal.aborted) return Promise.resolve();
+          return new Promise((resolve2) => {
+            const finish = () => {
+              clearTimeout(timer);
+              signal.removeEventListener("abort", finish);
+              resolve2();
+            };
+            const timer = setTimeout(finish, ms);
+            signal.addEventListener("abort", finish, { once: true });
+          });
         }
       };
     }
@@ -85220,6 +85346,43 @@ ${source}` : source);
     }
   });
 
+  // engine/src/plus/UpstreamConsent.ts
+  function offerUpstreamConsent() {
+    if (offered || PopupModal.isConnected || !lookupEnabled() || nativeUpstreamConsent() !== null) return;
+    offered = true;
+    const content = document.createElement("div");
+    content.className = "slp-tools";
+    const description = document.createElement("p");
+    description.textContent = t("upstreamDisclosure");
+    const controls = document.createElement("div");
+    controls.className = "slp-tools-actions";
+    function choice(allowed) {
+      const action = document.createElement("button");
+      action.type = "button";
+      action.textContent = t(allowed ? "upstreamAllow" : "upstreamSkip");
+      action.addEventListener("click", () => {
+        if (!setNativeUpstreamEnabled(allowed)) return Spicetify.showNotification(t("storageError"), true);
+        PopupModal.hide();
+      });
+      return action;
+    }
+    controls.append(choice(true), choice(false));
+    content.append(description, controls);
+    PopupModal.display({ title: t("source.spicy-upstream"), modalId: "upstreamConsent", content });
+    const dismiss = PopupModal.querySelector(".sl-modal-close-btn");
+    dismiss?.setAttribute("aria-label", t("upstreamLater"));
+    dismiss?.focus();
+  }
+  var offered;
+  var init_UpstreamConsent = __esm({
+    "engine/src/plus/UpstreamConsent.ts"() {
+      init_Modal();
+      init_i18n2();
+      init_lyrics();
+      offered = false;
+    }
+  });
+
   // engine/src/app.tsx
   var app_exports = {};
   __export(app_exports, {
@@ -85230,7 +85393,22 @@ ${source}` : source);
     const dynamicBgLogger2 = new Logger_default("Dynamic Background");
     const playbackLogger = new Logger_default("Playback");
     await Platform_default.OnSpotifyReady;
-    if (nativeUpstreamSearch) void initSession();
+    let upstreamAllowed = nativeUpstreamEnabled();
+    if (upstreamAllowed) void initSession();
+    Global_default.Event.listen("page:open", ({ cardMode }) => {
+      if (!cardMode) offerUpstreamConsent();
+    });
+    $nativeUpstreamConsent.listen((allowed) => {
+      if (upstreamAllowed === allowed) return;
+      upstreamAllowed = allowed === true;
+      if (allowed) void initSession();
+      else sessionManager.stop();
+      const uri = SpotifyPlayer.GetUri();
+      if (!uri || !PageView_default.IsOpened || HoldsTemporaryUpload(uri)) return;
+      cancelLyricsFetch();
+      if (!allowed) $currentLyricsData.set("");
+      void fetchLyrics(uri, allowed === true).then(ApplyLyrics);
+    });
     window.addEventListener("languagechange", i18n.refresh);
     i18n.subscribe(() => {
       if (PageView_default.IsOpened) PageView_default.AppendViewControls(true);
@@ -85992,8 +86170,9 @@ ${source}` : source);
       init_Logger();
       init_Whentil();
       init_remoteConfig();
-      init_UpstreamLyrics();
       init_SessionManager2();
+      init_lyrics();
+      init_UpstreamConsent();
       import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
     }
   });
@@ -86008,7 +86187,7 @@ ${source}` : source);
       if (host3?.LocalStorage && host3?.Platform?.History && host3.CosmosAsync && host3.Player && document.body) {
         const extensions = host3.Config?.extensions;
         if (Array.isArray(extensions) && extensions.some((name) => typeof name === "string" && legacyEntries.has(name.split("/").at(-1) ?? ""))) {
-          host3.showNotification?.("Disable the original Spicy Lyrics and the 0.4.x companion before starting Plus 0.5.0.", true);
+          host3.showNotification?.("Disable the original Spicy Lyrics and the 0.4.x companion before starting Plus.", true);
           return;
         }
         __SLP_installStyles();

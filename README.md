@@ -33,15 +33,15 @@ Available interface languages are English, Simplified Chinese, Traditional Chine
 
 ## How lyrics are selected
 
-LRCLIB is the default online provider. Imported TTML and manual picks take priority. Plus checks recording version, artists and duration when looking for online lyrics.
+Plus automatically looks up lyrics from every available source in Quality first mode. Imported TTML and manual picks take priority. Plus checks recording version, artists and duration when looking for online lyrics.
 
 | Strategy | When Plus looks for an alternative |
 | --- | --- |
-| **Quality first** (default) | Fills missing lyrics and can upgrade accurate plain text to line or word timing, or line timing to word timing. |
+| **Quality first** (default) | Shows the first reliable result while other sources finish, then selects the best result. Word timing outranks line timing and plain text. At equal timing, an exact Spotify track ID takes precedence over metadata matches. |
 | **Upstream first** | Tries the enabled Spicy Lyrics service first, then LRCLIB and the enabled helper providers. |
 | **External providers first** | Uses your provider order for eligible results, while preserving manual lyrics and recording checks. |
 
-LRCLIB runs directly from the extension. The optional local helper adds NetEase Cloud Music, KuGou and QQ Music. The separate [Spicy Lyrics upstream option](docs/LYRICS-PIPELINE.md) uses the original 6.5.10 query from the desktop renderer. [Provider details](docs/PROVIDERS.md)
+LRCLIB runs directly from the extension. The authorized Spicy Lyrics service uses the original [6.5.10 query](docs/LYRICS-PIPELINE.md). A running [local helper](docs/HELPER.md) automatically adds NetEase Cloud Music, KuGou and QQ Music. [Provider details](docs/PROVIDERS.md)
 
 ## Install
 
@@ -51,7 +51,7 @@ Install [Spicetify and Marketplace](https://spicetify.app/docs/getting-started) 
 - **GitHub Releases** — Download the full archive from [Releases](https://github.com/luolisen/spicy-lyrics-plus/releases). On macOS, extract it and run `./manage.sh install`. [Manual setup, upgrades and rollback](docs/INSTALL.md) · [Uninstall](docs/UNINSTALL.md)
 - **Switching from an earlier installation** — Remove the original Spicy Lyrics and the 0.4.x companion from their installation channels. Use one Plus installation channel at a time. [Migration](docs/MIGRATION-0.5.0.md)
 
-LRCLIB is available on first launch. To use the original upstream lookup, enable **Spicy Lyrics upstream** in **Lyrics diagnostics and corrections** and restart. NetEase, KuGou and QQ Music use the optional [local helper](docs/HELPER.md), with status and setup help in the same settings panel.
+Open the Plus lyrics page and review the one-time Spicy Lyrics data-sharing notice. Choosing **Allow and use automatically** adds the upstream service immediately while playback continues. LRCLIB is available either way. For the three additional providers, a running helper is detected automatically. On macOS, run `./manage.sh helper install` once from the downloaded full archive if you want to add the helper. [Helper setup](docs/HELPER.md)
 
 ## Everyday controls
 
@@ -59,7 +59,7 @@ LRCLIB is available on first launch. To use the original upstream lookup, enable
 | --- | --- |
 | **Spicy Lyrics Plus → Settings** | Change the renderer, background and playback options. Pick the interface language and search settings in English or the selected language. |
 | **Plus Settings → Lyrics diagnostics and corrections** | See the current source, timing type, match score and rejected candidates. Change strategy or provider order, retry a search, enter an alternate title or artist, choose a candidate, clear this track's fallback cache, or apply an offset in milliseconds. |
-| **Plus Settings → Lyrics diagnostics and corrections** | Toggle online lyrics and the optional helper independently. |
+| **Plus Settings → Lyrics diagnostics and corrections** | Toggle online lyrics, upstream access and the optional helper independently. Changes take effect in the current session. |
 | **Spicy Lyrics Plus → Lyrics Manager** | Manage local TTML imports. For timing off by the same amount on every song, use the original playback offset in Spicy Lyrics settings. Use the Plus per-track offset for an individual match. |
 
 A missing lyric and a network error show different statuses in diagnostics. For remixes, DJ edits and speed variants, pick a candidate for the exact recording. Verify the timing against the track before saving a manual selection.

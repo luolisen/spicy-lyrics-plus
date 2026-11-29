@@ -7,7 +7,7 @@ const origin = "https://xpui.app.spotify.com";
 import { HELPER_HOST, HELPER_IP, HELPER_PORT } from "./helper-contract.mjs";
 
 const host = HELPER_HOST;
-const headers = (referer) => ({ Accept: "application/json", Referer: referer, "User-Agent": "Spicy Lyrics Plus/0.5.0 (https://github.com/luolisen/spicy-lyrics-plus)" });
+const headers = (referer) => ({ Accept: "application/json", Referer: referer, "User-Agent": "Spicy Lyrics Plus/0.5.1 (https://github.com/luolisen/spicy-lyrics-plus)" });
 const parse = (text, kind, track) => {
   if (typeof text !== "string" || !text.trim()) return null;
   const lines = kind === "lrc" ? parseLrc(text, track.durationMs) : parseWordLyrics(text, kind, track.durationMs);

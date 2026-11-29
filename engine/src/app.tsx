@@ -45,7 +45,7 @@ import { UpdateNowBar } from "./components/Utils/NowBar.ts";
 import { IsPlaying } from "./utils/Addons.ts";
 import { requestPositionSync } from "./utils/Gets/GetProgress.ts";
 import { IntervalManager } from "./utils/IntervalManager.ts";
-import fetchLyrics from "./utils/Lyrics/fetchLyrics.ts";
+import fetchLyrics, { cancelLyricsFetch, HoldsTemporaryUpload } from "./utils/Lyrics/fetchLyrics.ts";
 import ApplyLyrics from "./utils/Lyrics/Global/Applyer.ts";
 import { ScrollingIntervalTime } from "./utils/Lyrics/lyrics.ts";
 import { ScrollToActiveLine } from "./utils/Scrolling/ScrollToActiveLine.ts";
@@ -73,8 +73,9 @@ import { registerSettingsMenu } from "./utils/settings.ts";
 import Logger from "./utils/Logger.ts";
 import Whentil from "./modules/Whentil.ts";
 import { getRemoteConfig } from "./utils/remoteConfig.ts";
-import { nativeUpstreamSearch } from "./utils/Lyrics/UpstreamLyrics.ts";
-import { initSession } from "./utils/SessionManager/index.ts";
+import { initSession, sessionManager } from "./utils/SessionManager/index.ts";
+import { $nativeUpstreamConsent, nativeUpstreamEnabled } from "./plus/lyrics.mjs";
+import { offerUpstreamConsent } from "./plus/UpstreamConsent.ts";
 
 export default async function main() {
   const appLogger = new Logger("App");
@@ -82,7 +83,20 @@ export default async function main() {
   const playbackLogger = new Logger("Playback");
 
   await Platform.OnSpotifyReady;
-  if (nativeUpstreamSearch) void initSession();
+  let upstreamAllowed = nativeUpstreamEnabled();
+  if (upstreamAllowed) void initSession();
+  Global.Event.listen("page:open", ({ cardMode }) => { if (!cardMode) offerUpstreamConsent(); });
+  $nativeUpstreamConsent.listen((allowed) => {
+    if (upstreamAllowed === allowed) return;
+    upstreamAllowed = allowed === true;
+    if (allowed) void initSession();
+    else sessionManager.stop();
+    const uri = SpotifyPlayer.GetUri();
+    if (!uri || !PageView.IsOpened || HoldsTemporaryUpload(uri)) return;
+    cancelLyricsFetch();
+    if (!allowed) $currentLyricsData.set("");
+    void fetchLyrics(uri, allowed === true).then(ApplyLyrics);
+  });
   window.addEventListener("languagechange", i18n.refresh);
   i18n.subscribe(() => {
     if (PageView.IsOpened) PageView.AppendViewControls(true);

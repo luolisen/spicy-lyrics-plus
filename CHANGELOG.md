@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 candidate
+
+- Present a one-time notice for the original Spicy Lyrics data transfer. Allowing the service joins the default lookup immediately, and revoking access stops its current requests and session timers.
+- Show the first reliable result in Quality first mode while other sources are querying, then apply the best verified timing. Continue to use running compatible helpers automatically for the three additional providers.
+
 ## 0.5.0 standalone
 
 - Bundled the pinned Spicy Lyrics 6.5.10 engine with local Spring and Bloom rendering, settings, TTML Manager, playback controls and the popup.

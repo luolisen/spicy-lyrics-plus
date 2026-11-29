@@ -30,31 +30,33 @@ function absorbPingConfig(getter: Getter): void {
   applyPingConfig(result.data);
 }
 
-export async function opCreateSession(spotifyToken: string): Promise<OpResult> {
+export async function opCreateSession(spotifyToken: string, signal: AbortSignal): Promise<OpResult> {
   const getter = await Query(
     [
       { operation: OPERATIONS.createSession, variables: {} },
       { operation: OPERATIONS.pingConfig, variables: {} },
     ],
-    { Authorization: spotifyToken }
+    { Authorization: spotifyToken },
+    { signal }
   );
   absorbPingConfig(getter);
   return unwrap(getter);
 }
 
-export async function opRefreshSession(tk: string, spotifyToken: string): Promise<OpResult> {
+export async function opRefreshSession(tk: string, spotifyToken: string, signal: AbortSignal): Promise<OpResult> {
   const getter = await Query(
     [
       { operation: OPERATIONS.refreshSession, variables: { tk } },
       { operation: OPERATIONS.pingConfig, variables: {} },
     ],
-    { Authorization: spotifyToken }
+    { Authorization: spotifyToken },
+    { signal }
   );
   absorbPingConfig(getter);
   return unwrap(getter);
 }
 
-export async function opPing(tk: string): Promise<OpResult> {
-  const getter = await Query([{ operation: OPERATIONS.ping, variables: { tk } }]);
+export async function opPing(tk: string, signal: AbortSignal): Promise<OpResult> {
+  const getter = await Query([{ operation: OPERATIONS.ping, variables: { tk } }], {}, { signal });
   return unwrap(getter);
 }

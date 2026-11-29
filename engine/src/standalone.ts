@@ -12,7 +12,7 @@ async function boot() {
       const extensions = host.Config?.extensions;
       if (Array.isArray(extensions) && extensions.some((name) =>
         typeof name === "string" && legacyEntries.has(name.split("/").at(-1) ?? ""))) {
-        host.showNotification?.("Disable the original Spicy Lyrics and the 0.4.x companion before starting Plus 0.5.0.", true);
+        host.showNotification?.("Disable the original Spicy Lyrics and the 0.4.x companion before starting Plus.", true);
         return;
       }
       __SLP_installStyles();

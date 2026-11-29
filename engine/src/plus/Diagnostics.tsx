@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { i18n, languages, t, useLocale } from "./i18n.ts";
-import { $lookup, currentTrack, findLyrics, getOffset, helperEnabled, lookupEnabled,
+import { $lookup, $nativeUpstreamConsent, currentTrack, findLyrics, getOffset, helperEnabled, lookupEnabled,
   readPolicy, saveAliases, saveOffset, savePin, savePolicy, setHelperEnabled, setLookupEnabled,
   nativeUpstreamEnabled, setNativeUpstreamEnabled } from "./lyrics.mjs";
 import { Row, Select, Toggle } from "../components/ReactComponents/SettingsPanel/components.tsx";
 import PageView from "../components/Pages/PageView.ts";
 import fetchLyrics, { cancelLyricsFetch, clearRecordingCaches, HoldsTemporaryUpload } from "../utils/Lyrics/fetchLyrics.ts";
-import { nativeUpstreamSearch } from "../utils/Lyrics/UpstreamLyrics.ts";
+import { getNativeUpstreamSearch } from "../utils/Lyrics/UpstreamLyrics.ts";
 import ApplyLyrics from "../utils/Lyrics/Global/Applyer.ts";
 import { $currentLyricsData } from "../utils/stores.ts";
 import { MODES } from "../../../src/core.mjs";
@@ -59,7 +59,7 @@ function TrackTools({ track, outcome }: { track: ReturnType<typeof currentTrack>
       const recording = currentTrack(Spicetify.Player);
       if (recording?.uri !== track.uri) return;
       const found = await findLyrics(recording, next.signal, {
-        manual: true, includeHelper: helperEnabled(), upstreamSearch: nativeUpstreamSearch,
+        manual: true, includeHelper: helperEnabled(), upstreamSearch: getNativeUpstreamSearch(),
       });
       if (!next.signal.aborted) setResults(found);
     } finally {
@@ -144,7 +144,8 @@ export default function Diagnostics() {
   const [policy, setPolicy] = useState(readPolicy);
   const [enabled, setEnabled] = useState(lookupEnabled);
   const [helper, setHelper] = useState(helperEnabled);
-  const [upstream, setUpstream] = useState(nativeUpstreamEnabled);
+  useStore($nativeUpstreamConsent);
+  const upstream = nativeUpstreamEnabled();
   const track = useTrack();
   const lookup = useStore($lookup);
   const reports = lookup?.uri === track?.uri ? lookup?.reports : undefined;
@@ -178,10 +179,9 @@ export default function Diagnostics() {
         {t("helperGuide")}
       </a>
     </p>
-    <Row label={t("source.spicy-upstream")} description={t("upstreamRestart")}>
+    <Row label={t("source.spicy-upstream")} description={t("upstreamDisclosure")}>
       <Toggle checked={upstream} label={t("source.spicy-upstream")} onChange={(value) => {
         if (!setNativeUpstreamEnabled(value)) return Spicetify.showNotification(t("storageError"), true);
-        setUpstream(value);
       }} />
     </Row>
     <Row label={t("strategy")}>

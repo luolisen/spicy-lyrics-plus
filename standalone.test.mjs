@@ -6,7 +6,7 @@ import { build } from "esbuild";
 import { openDB } from "idb";
 import "fake-indexeddb/auto";
 import { toTtml } from "./src/core.mjs";
-import { findLyrics, loadRecording, migrateCompanion, readPolicy, retainDuringLookupFailure, savePin, savePolicy, setNativeUpstreamEnabled, nativeUpstreamEnabled,
+import { $nativeUpstreamConsent, findLyrics, loadRecording, migrateCompanion, nativeUpstreamConsent, readPolicy, retainDuringLookupFailure, savePin, savePolicy, setNativeUpstreamEnabled, nativeUpstreamEnabled,
   setHelperEnabled } from "./engine/src/plus/lyrics.mjs";
 
 import { HELPER_URL, LEGACY_HELPER_URL } from "./src/helper-contract.mjs";
@@ -107,6 +107,11 @@ test("upstream opt-in persists and native payloads do not enter the external TTM
   Object.defineProperty(globalThis, "localStorage", { value: storage, configurable: true });
   t.after(() => { delete globalThis.localStorage; });
   assert.equal(nativeUpstreamEnabled(), false);
+  assert.equal(nativeUpstreamConsent(), null);
+  assert.equal(readPolicy().mode, "quality");
+  const choices = [];
+  const unsubscribe = $nativeUpstreamConsent.listen((choice) => choices.push(choice));
+  t.after(unsubscribe);
   assert.equal(setNativeUpstreamEnabled(true), true);
   assert.equal(nativeUpstreamEnabled(), true);
   assert.equal(savePolicy("original", plan("original").priority), true);
@@ -119,6 +124,44 @@ test("upstream opt-in persists and native payloads do not enter the external TTM
   });
   assert.equal(outcome.best, upstream);
   assert.equal(storage.getItem("spicy-lyrics-plus:standalone:cache"), null);
+  assert.equal(setNativeUpstreamEnabled(false), true);
+  assert.equal(nativeUpstreamConsent(), false);
+  assert.deepEqual(choices, [true, false]);
+});
+
+test("quality shows the first reliable result before slower providers finish, then returns the upgrade once", async () => {
+  const direct = { provider: "spicy-upstream", timing: "Line", lyrics: { Type: "Line" } };
+  const word = sample("Word", "qqmusic");
+  const slow = Promise.withResolvers();
+  const first = Promise.withResolvers();
+  const displayed = [];
+  const outcome = findLyrics(track, signal(), {
+    policy: plan("quality"),
+    upstreamSearch: async () => ({ state: "matched", best: direct }),
+    publicSearch: async () => { throw new TypeError("Unavailable"); },
+    helperSearch: () => slow.promise,
+    onFirstResult(result) { displayed.push(result); first.resolve(result); },
+  });
+  assert.equal(await first.promise, direct);
+  slow.resolve(await lookup(word)());
+  assert.equal((await outcome).best, word);
+  assert.deepEqual(displayed, [direct]);
+});
+
+test("quality never previews a review-only candidate or a request canceled by a song change", async () => {
+  const word = sample("Word", "qqmusic");
+  const controller = new AbortController();
+  const displayed = [];
+  await findLyrics(track, controller.signal, {
+    policy: plan("quality"),
+    publicSearch: lookup({ ...word, match: { auto: false, review: true } }),
+    helperSearch: async () => {
+      controller.abort();
+      return lookup(word)();
+    },
+    onFirstResult: (result) => displayed.push(result),
+  });
+  assert.deepEqual(displayed, []);
 });
 
 test("legacy preferences and verified cache entries copy without overwriting or deleting", () => {

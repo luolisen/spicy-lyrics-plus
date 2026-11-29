@@ -12,6 +12,7 @@ const unavailableUntil = new Map();
 const TRACK_URI = /^spotify:track:[a-zA-Z0-9]{22}$/;
 const entryKeys = { policy: "policy", aliases: "aliases", pins: "pins", offsets: "offsets", cache: "cache" };
 export const $lookup = atom(null);
+export const $nativeUpstreamConsent = atom(null);
 
 function read(key, fallback, storage = localStorage) {
   try {
@@ -76,8 +77,16 @@ export const setHelperEnabled = (value) => {
   unavailableUntil.clear();
   return write("helperEnabled", value);
 };
-export const nativeUpstreamEnabled = () => read("nativeUpstream", false) === true;
-export const setNativeUpstreamEnabled = (enabled) => write("nativeUpstream", enabled);
+export const nativeUpstreamConsent = () => {
+  const choice = read("nativeUpstream", null);
+  return typeof choice === "boolean" ? choice : null;
+};
+export const nativeUpstreamEnabled = () => nativeUpstreamConsent() === true;
+export function setNativeUpstreamEnabled(enabled) {
+  if (typeof enabled !== "boolean" || !write("nativeUpstream", enabled)) return false;
+  $nativeUpstreamConsent.set(enabled);
+  return true;
+}
 
 export function getPin(track) {
   const pin = read(entryKeys.pins, {})[track.uri];
@@ -177,9 +186,23 @@ async function searchHelper(track, signal, manual) {
 }
 
 export async function findLyrics(track, parentSignal, { manual = false, policy = readPolicy(),
-  publicSearch = searchPublic, helperSearch = searchHelper, includeHelper = true, upstreamSearch, cachedFallback } = {}) {
+  publicSearch = searchPublic, helperSearch = searchHelper, includeHelper = true, upstreamSearch, cachedFallback, onFirstResult } = {}) {
   const results = { choices: [], reports: {} };
   let upstream;
+  let previewed = false;
+  const bestResult = () => {
+    const external = chooseResult(results.choices, policy.mode, policy.priority);
+    // A Spotify-ID match is stronger recording evidence than external catalog metadata.
+    return upstream && (!external || policy.mode === "original"
+      || (policy.mode === "quality" && RANK[upstream.timing] >= RANK[external.timing])) ? upstream : external;
+  };
+  function publishFirst() {
+    if (!onFirstResult || previewed || manual || policy.mode !== "quality" || parentSignal.aborted) return;
+    const best = bestResult();
+    if (!best) return;
+    previewed = true;
+    onFirstResult(best);
+  }
   async function query(provider, method, timeout) {
     const signal = AbortSignal.any([parentSignal, AbortSignal.timeout(timeout)]);
     try {
@@ -189,10 +212,12 @@ export async function findLyrics(track, parentSignal, { manual = false, policy =
     } catch (error) {
       results.reports[provider] = { state: sourceState(error, signal), candidates: [] };
     }
+    publishFirst();
   }
   async function queryExternal() {
     if (cachedFallback) {
       results.choices.push(cachedFallback);
+      publishFirst();
     } else if (!manual && policy.mode === "original") {
       await query("lrclib", publicSearch, 4900);
       if (includeHelper && !chooseResult(results.choices, policy.mode, policy.priority) && !parentSignal.aborted) {
@@ -214,6 +239,7 @@ export async function findLyrics(track, parentSignal, { manual = false, policy =
     } catch (error) {
       results.reports["spicy-upstream"] = { state: sourceState(error, signal) };
     }
+    publishFirst();
   }
   if (manual || policy.mode === "quality") {
     await Promise.all([queryExternal(), queryUpstream()]);
@@ -224,9 +250,7 @@ export async function findLyrics(track, parentSignal, { manual = false, policy =
     await queryExternal();
     if (!chooseResult(results.choices, policy.mode, policy.priority)) await queryUpstream();
   }
-  const external = chooseResult(results.choices, policy.mode, policy.priority);
-  const best = upstream && (!external || policy.mode === "original"
-    || (policy.mode === "quality" && RANK[upstream.timing] >= RANK[external.timing])) ? upstream : external;
+  const best = bestResult();
   const publicState = results.reports.lrclib?.state;
   // A missing optional helper need not overshadow a public result. A helper
   // that times out, is rate-limited, or sends invalid data is a failed lookup.
@@ -239,7 +263,7 @@ export async function findLyrics(track, parentSignal, { manual = false, policy =
   return { ...results, best, state };
 }
 
-export async function loadRecording(track, signal, { online = true, upstreamSearch } = {}) {
+export async function loadRecording(track, signal, { online = true, upstreamSearch, onFirstResult } = {}) {
   if (!track) return { state: "disabled", best: null };
   const policy = readPolicy();
   const pinned = getPin(track);
@@ -258,7 +282,7 @@ export async function loadRecording(track, signal, { online = true, upstreamSear
   if (!online) return { state: "offline", best: null };
   $lookup.set({ uri: track.uri, state: "searching" });
   const cachedFallback = canReuse ? cached.result : undefined;
-  const outcome = await findLyrics(track, signal, { policy, includeHelper, upstreamSearch, cachedFallback });
+  const outcome = await findLyrics(track, signal, { policy, includeHelper, upstreamSearch, cachedFallback, onFirstResult });
   if (!signal.aborted && validResult(outcome.best) && outcome.best !== cachedFallback) {
     const helperParticipated = includeHelper && !outcome.reports.cn;
     cachePut(track, policy, outcome.best, helperParticipated);

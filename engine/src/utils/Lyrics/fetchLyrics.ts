@@ -13,11 +13,12 @@ import { SetShownNotice, SyncNoLyricsLayout } from "./LyricsNotice.ts";
 import { HideLyricsSkeleton, IsLyricsSkeletonEnabled, ShowLyricsSkeleton } from "./LyricsSkeleton.ts";
 import { onExperimentChange } from "../experiments.ts";
 import { getRemoteConfig } from "../remoteConfig.ts";
-import { $lookup, currentTrack, loadRecording, getOffset, clearCache, retainDuringLookupFailure } from "../../plus/lyrics.mjs";
-import { shiftTtml } from "../../../../src/core.mjs";
-import { NativeLyricsStore, nativeUpstreamSearch } from "./UpstreamLyrics.ts";
+import { $lookup, currentTrack, loadRecording, getOffset, getPin, clearCache, retainDuringLookupFailure } from "../../plus/lyrics.mjs";
+import { RANK, shiftTtml } from "../../../../src/core.mjs";
+import { NativeLyricsStore, getNativeUpstreamSearch } from "./UpstreamLyrics.ts";
 import { forUpstreamRenderer } from "../../../../src/spicy-upstream.mjs";
 import { ClearPinnedCredits } from "./Applyer/Credits/PinnedCredits.ts";
+import ApplyLyrics from "./Global/Applyer.ts";
 
 const lyricsLogger = new Logger("Lyrics Pipeline");
 const lyricsCacheLogger = new Logger("Lyrics Cache");
@@ -375,8 +376,36 @@ async function runFetchLyrics(uri: string, signal: AbortSignal, refreshVisible =
 
   const track = currentTrack(Spicetify.Player);
   if (!track || track.uri !== uri) return ["unknown-track", 400];
+  const mayApply = () => !signal.aborted && !isStaleFetch(uri) && !HoldsTemporaryUpload(uri) && !!PageContainer;
+  async function prepare(result: any) {
+    const offset = getOffset(uri);
+    if (result.provider === "spicy-upstream") return forUpstreamRenderer(result, uri, track.durationMs, offset);
+    const parsed = ParseTTML(shiftTtml(result.ttml, track.durationMs, offset));
+    return parsed && { ...parsed, uri, source: result.provider };
+  }
+  let shownEarly: any;
+  let preview: Promise<void> | undefined;
   try {
-    const state = await loadRecording(track, signal, { online: navigator.onLine, upstreamSearch: nativeUpstreamSearch });
+    const state = await loadRecording(track, signal, {
+      online: navigator.onLine,
+      upstreamSearch: getNativeUpstreamSearch(),
+      onFirstResult(result: any) {
+        if (displayed && RANK[displayed.timing] >= RANK[result.timing]) return;
+        preview = (async () => {
+          const lyrics = await prepare(result);
+          if (!lyrics || !mayApply()) return;
+          await ProcessLyrics(lyrics);
+          if (IsEmptyLyrics(lyrics) || !mayApply() || getPin(track) || await LocalLyricsManager.get(uri) || !mayApply()) return;
+          $currentLyricsData.set(JSON.stringify(lyrics));
+          $lookup.set({ uri, state: "searching", best: result });
+          lastAnswer = { uri, from: "API" };
+          presentLyrics(lyrics);
+          shownEarly = result;
+          await ApplyLyrics([lyrics, 200, uri]);
+        })().catch(() => lyricsLogger.debug("Could not present the preliminary lyric result", uri));
+      },
+    });
+    await preview;
     if (signal.aborted || isStaleFetch(uri)) return null;
 
     // An import committed while lookup was in flight wins over an online result.
@@ -387,8 +416,9 @@ async function runFetchLyrics(uri: string, signal: AbortSignal, refreshVisible =
       lyrics = { ...imported, uri };
       $lookup.set({ uri, state: "manual-local", source: "ldb" });
     } else {
-      if (retainDuringLookupFailure(displayed, state)) {
-        $lookup.set({ uri, ...state, best: displayed });
+      const shown = shownEarly ?? displayed;
+      if (retainDuringLookupFailure(shown, state)) {
+        $lookup.set({ uri, ...state, best: shown });
         return null;
       }
       $lookup.set({ uri, ...state });
@@ -406,20 +436,17 @@ async function runFetchLyrics(uri: string, signal: AbortSignal, refreshVisible =
         if (state.state === "parse-error") return ["unknown-error", 0];
         return ["lyrics-not-found", 404];
       }
-      const offset = getOffset(uri);
-      if (result.provider === "spicy-upstream") {
-        lyrics = forUpstreamRenderer(result, uri, track.durationMs, offset);
-      } else {
-        const raw = shiftTtml(result.ttml, track.durationMs, offset);
-        const parsed = ParseTTML(raw);
-        if (!parsed) return ["unknown-error", 0];
-        lyrics = { ...parsed, uri, source: result.provider };
-      }
+      if (result === shownEarly) return null;
+      lyrics = await prepare(result);
+      if (!lyrics) throw new Error("Unable to parse the selected recording");
     }
 
     await ProcessLyrics(lyrics);
     if (signal.aborted || isStaleFetch(uri) || HoldsTemporaryUpload(uri)) return null;
-    if (IsEmptyLyrics(lyrics)) return ["lyrics-not-found", 404];
+    if (IsEmptyLyrics(lyrics)) {
+      if (shownEarly || displayed) throw new Error("Unable to render the selected recording");
+      return ["lyrics-not-found", 404];
+    }
     lastAnswer = { uri, from: imported ? "Local DB" : "API" };
     $currentLyricsData.set(JSON.stringify(lyrics));
     presentLyrics(lyrics);
@@ -429,6 +456,11 @@ async function runFetchLyrics(uri: string, signal: AbortSignal, refreshVisible =
     hideLoaderFor(uri);
     noteFailure(uri, "provider", error);
     lyricsLogger.error("Error fetching Plus lyrics", error);
+    const shown = shownEarly ?? displayed;
+    if (shown) {
+      $lookup.set({ ...$lookup.get(), uri, state: "parse-error", best: shown });
+      return null;
+    }
     return ["unknown-error", 0];
   }
 }

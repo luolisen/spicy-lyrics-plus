@@ -1,5 +1,11 @@
 # 歌词源实现与上游核查
 
+## 0.5.1 默认在线查询
+
+质量优先会并发查询 LRCLIB、已获用户授权的 Spicy Lyrics 上游，以及已运行的本地助手。Plus 先显示首个通过校验的结果，其余查询完成后按同步等级和录音证据择优。手动导入及手选仍优先。试听中的歌词文字保留来源原文。
+
+在 Spotify 1.3.9.2055 的 CEF 中，用现有助手实现的参数测试。LRCLIB 直接返回 HTTP 200；网易云搜索和取词响应缺少相符的 `Access-Control-Allow-Origin`，酷狗搜索的允许来源不匹配，QQ 搜索和取词预检缺少相符的允许来源。Spicetify 的 `CosmosAsync` 会附带 Spotify 会话信息，国产接口继续由助手独立查询。Marketplace 只安装扩展，助手可从完整包执行一次 `./manage.sh helper install`，运行后自动发现。 [Spicetify 网络接口说明](https://spicetify.app/docs/development/api-wrapper/methods/cosmos-async) · [助手安装](HELPER.md)
+
 ## 0.5.0 独立版
 
 | 来源 | 处理 |

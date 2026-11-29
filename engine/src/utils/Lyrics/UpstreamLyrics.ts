@@ -1,13 +1,17 @@
 import Platform from "../../components/Global/Platform.ts";
 import { GetExpireStore } from "../../modules/Store.ts";
-import { nativeUpstreamEnabled } from "../../plus/lyrics.mjs";
+import { $nativeUpstreamConsent, nativeUpstreamEnabled } from "../../plus/lyrics.mjs";
 import { toUpstreamRecording } from "../../../../src/spicy-upstream.mjs";
 import { Query, QueryHttpError, QueryNetworkError } from "../API/Query.ts";
 import { IsTripStatus, ServiceUnavailableError } from "../API/CircuitBreaker.ts";
 import { SLObjPack } from "../objpack.ts";
 import { getRemoteConfig } from "../remoteConfig.ts";
 
-const enabledAtStartup = nativeUpstreamEnabled();
+let consent = new AbortController();
+$nativeUpstreamConsent.listen((allowed) => {
+  if (allowed) consent = new AbortController();
+  else consent.abort();
+});
 const packer = new SLObjPack();
 export const NativeLyricsStore = GetExpireStore<any>("SpicyLyricsPlus_LyricsStore_g1", 6, {
   Unit: "Days",
@@ -25,6 +29,7 @@ async function queryLyrics(id: string, signal: AbortSignal) {
     return queries.get("0");
   };
   const token = await Platform.GetSpotifyAccessToken();
+  signal.throwIfAborted();
   let result = await runLyricsQuery(token);
   if (result?.httpStatus === 401) {
     Platform.InvalidateSpotifyAccessToken(token);
@@ -41,6 +46,8 @@ async function queryLyrics(id: string, signal: AbortSignal) {
 }
 
 async function lookup(track: Track, signal: AbortSignal) {
+  if (!nativeUpstreamEnabled()) return { state: "disabled" };
+  signal = AbortSignal.any([signal, consent.signal]);
   const id = track.uri.match(spotifyTrack)?.[1];
   if (!id) return { state: "no-match" };
   try {
@@ -76,4 +83,4 @@ async function lookup(track: Track, signal: AbortSignal) {
   }
 }
 
-export const nativeUpstreamSearch = enabledAtStartup ? lookup : undefined;
+export const getNativeUpstreamSearch = () => nativeUpstreamEnabled() ? lookup : undefined;

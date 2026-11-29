@@ -24,6 +24,7 @@ export class SessionManager {
   private recoverTimer: ReturnType<typeof setTimeout> | null = null;
 
   private ensurePromise: Promise<void> | null = null;
+  private lifecycle: AbortController | null = null;
   private recreateBackoffMs = 0;
   private createBackoffMs = sessionTuning().backoffBaseMs;
   private pingFailures = 0;
@@ -32,46 +33,61 @@ export class SessionManager {
   async ensureSession(): Promise<void> {
     if (this.ensurePromise) return this.ensurePromise;
 
-    const run = this.runEnsure();
+    const lifecycle = this.lifecycle ??= new AbortController();
+    const run = this.runEnsure(lifecycle.signal);
     this.ensurePromise = run.finally(() => {
-      this.ensurePromise = null;
+      if (this.lifecycle === lifecycle) this.ensurePromise = null;
     });
     return this.ensurePromise;
   }
 
-  private async runEnsure(): Promise<void> {
+  stop(): void {
+    this.lifecycle?.abort();
+    this.lifecycle = null;
+    this.ensurePromise = null;
+    this.clearTimers();
+    clearTk();
+    this.resetCreateBackoff();
+    this.resetRecreateBackoff();
+    this.pingFailures = this.refreshFailures = 0;
+  }
+
+  private async runEnsure(signal: AbortSignal): Promise<void> {
     if (getTk()) {
       this.startTimers();
       return;
     }
-    await this.createLoop();
+    await this.createLoop(signal);
   }
 
-  private async createLoop(): Promise<void> {
-    while (!getTk()) {
+  private async createLoop(signal: AbortSignal): Promise<void> {
+    while (!signal.aborted && !getTk()) {
       const token = await this.getSpotifyToken();
+      if (signal.aborted) return;
       if (!token) {
-        await this.sleep(this.nextCreateDelay());
+        await this.sleep(this.nextCreateDelay(), signal);
         continue;
       }
 
       let result: OpResult;
       try {
-        result = await opCreateSession(token);
+        result = await opCreateSession(token, signal);
       } catch (error) {
+        if (signal.aborted) return;
         // While the breaker is open this throws without touching the network,
         // so waiting out its window is what stops the loop from becoming a
         // tight spin of fail-fast no-ops.
         if (error instanceof ServiceUnavailableError) {
           this.logger.info("createSession suppressed by breaker, waiting it out");
-          await this.sleep(error.retryAfterMs);
+          await this.sleep(error.retryAfterMs, signal);
           continue;
         }
         this.logger.warn("createSession transport error", error);
-        await this.sleep(this.nextCreateDelay());
+        await this.sleep(this.nextCreateDelay(), signal);
         continue;
       }
 
+      if (signal.aborted) return;
       const status = result.httpStatus;
 
       if (status === SessionStatus.OK && result.data?.tk) {
@@ -83,7 +99,7 @@ export class SessionManager {
 
       if (status === SessionStatus.UPSTREAM_ERROR) {
         this.logger.warn("createSession upstream unavailable, backing off");
-        await this.sleep(this.nextCreateDelay());
+        await this.sleep(this.nextCreateDelay(), signal);
         continue;
       }
 
@@ -92,15 +108,17 @@ export class SessionManager {
       if (status === SessionStatus.UNAUTHORIZED) Platform.InvalidateSpotifyAccessToken(token);
 
       this.logger.warn("createSession failed", status);
-      await this.sleep(this.nextCreateDelay());
+      await this.sleep(this.nextCreateDelay(), signal);
     }
   }
 
   private async refreshTick(): Promise<void> {
+    const signal = this.lifecycle?.signal;
     const tk = getTk();
-    if (!tk) return;
+    if (!tk || !signal || signal.aborted) return;
 
     const token = await this.getSpotifyToken();
+    if (signal.aborted) return;
     if (!token) {
       this.scheduleRefresh(this.nextRefreshFailureDelay());
       return;
@@ -108,13 +126,15 @@ export class SessionManager {
 
     let result: OpResult;
     try {
-      result = await opRefreshSession(tk, token);
+      result = await opRefreshSession(tk, token, signal);
     } catch (error) {
+      if (signal.aborted) return;
       this.logger.warn("refresh transport error", error);
       this.scheduleRefresh(this.nextRefreshFailureDelay());
       return;
     }
 
+    if (signal.aborted) return;
     const status = result.httpStatus;
 
     if (status === SessionStatus.OK && result.data?.tk) {
@@ -144,18 +164,21 @@ export class SessionManager {
   }
 
   private async pingTick(): Promise<void> {
+    const signal = this.lifecycle?.signal;
     const tk = getTk();
-    if (!tk) return;
+    if (!tk || !signal || signal.aborted) return;
 
     let result: OpResult;
     try {
-      result = await opPing(tk);
+      result = await opPing(tk, signal);
     } catch (error) {
+      if (signal.aborted) return;
       this.logger.warn("ping transport error", error);
       this.schedulePing(this.nextPingFailureDelay());
       return;
     }
 
+    if (signal.aborted) return;
     const status = result.httpStatus;
 
     if (status === SessionStatus.OK) {
@@ -278,7 +301,16 @@ export class SessionManager {
     this.createBackoffMs = sessionTuning().backoffBaseMs;
   }
 
-  private sleep(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+  private sleep(ms: number, signal: AbortSignal): Promise<void> {
+    if (signal.aborted) return Promise.resolve();
+    return new Promise((resolve) => {
+      const finish = () => {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", finish);
+        resolve();
+      };
+      const timer = setTimeout(finish, ms);
+      signal.addEventListener("abort", finish, { once: true });
+    });
   }
 }
