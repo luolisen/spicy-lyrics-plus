@@ -4403,7 +4403,7 @@ ${paragraphs}
         "A joined word that lights up letter by letter follows each syllable's timing, slow on a long syllable and quick on a short one.": "\u4E00\u4E2A\u63A5\u4E00\u4E2A\u5B57\u6BCD\u4EAE\u8D77\u7684\u8FDE\u63A5\u8BCD\u9075\u5FAA\u6BCF\u4E2A\u97F3\u8282\u7684\u65F6\u95F4\uFF0C\u957F\u97F3\u8282\u6162\uFF0C\u77ED\u97F3\u8282\u5FEB\u3002",
         ACTIVE: "\u79EF\u6781\u7684",
         About: "\u5173\u4E8E",
-        Advanced: "\u5148\u8FDB\u7684",
+        Advanced: "\u9AD8\u7EA7",
         "Album Artwork": "\u4E13\u8F91\u5C01\u9762",
         "All Words": "\u6240\u6709\u5355\u8BCD",
         "All songs": "\u6240\u6709\u6B4C\u66F2",
