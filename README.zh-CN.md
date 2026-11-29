@@ -13,10 +13,10 @@
 
 **Spicy Lyrics Plus 是 Spotify 桌面版的独立歌词扩展。** 逐字跟唱，用专辑封面生成动态背景，自动匹配多来源歌词，并可切换十种界面语言。
 
-<p align="center"><img src="assets/media/party-monster-zh-CN.webp" width="860" alt="简体中文界面中 Party Monster 的 Bloom 全屏逐字歌词"></p>
+<p align="center"><img src="assets/media/party-monster-playback-zh-CN.webp" width="860" alt="简体中文界面中 Party Monster 的 Bloom 全屏逐字歌词"></p>
 <p align="center"><a href="https://open.spotify.com/track/6g47PHDHAHicbjbBlPQSAJ">Party Monster — The Weeknd</a> · Apple Music 逐字歌词</p>
 
-<p align="center"><img src="assets/media/bi-shang-guan-zh-CN.webp" width="860" alt="简体中文界面中《壁上观 - DJ亚明版》的 Bloom 全屏逐字歌词"></p>
+<p align="center"><img src="assets/media/bi-shang-guan-playback-zh-CN.webp" width="860" alt="简体中文界面中《壁上观 - DJ亚明版》的 Bloom 全屏逐字歌词"></p>
 <p align="center"><a href="https://open.spotify.com/track/6jVMjyKSofa7zZX9tmAvaW">壁上观 - DJ亚明版 — 邓寓君（等什么君）</a> · QQ 音乐逐字歌词</p>
 
 ## 歌词体验

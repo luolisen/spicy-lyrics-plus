@@ -13,10 +13,10 @@
 
 **Spicy Lyrics Plus is a standalone lyrics extension for Spotify Desktop.** Follow word-synced lyrics with animated album-art backgrounds, multiple lyric sources and ten interface languages.
 
-<p align="center"><img src="assets/media/party-monster-en.webp" width="860" alt="Fullscreen Bloom lyrics for Party Monster by The Weeknd in the English interface"></p>
+<p align="center"><img src="assets/media/party-monster-playback-en.webp" width="860" alt="Fullscreen Bloom lyrics for Party Monster by The Weeknd in the English interface"></p>
 <p align="center"><a href="https://open.spotify.com/track/6g47PHDHAHicbjbBlPQSAJ">Party Monster — The Weeknd</a> · Apple Music word timing</p>
 
-<p align="center"><img src="assets/media/bi-shang-guan-en.webp" width="860" alt="Fullscreen Bloom lyrics for 壁上观 - DJ亚明版 by 邓寓君 in the English interface"></p>
+<p align="center"><img src="assets/media/bi-shang-guan-playback-en.webp" width="860" alt="Fullscreen Bloom lyrics for 壁上观 - DJ亚明版 by 邓寓君 in the English interface"></p>
 <p align="center"><a href="https://open.spotify.com/track/6jVMjyKSofa7zZX9tmAvaW">壁上观 - DJ亚明版 — 邓寓君（等什么君）</a> · QQ Music word timing</p>
 
 ## The lyrics experience
