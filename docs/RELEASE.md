@@ -27,4 +27,4 @@ python3 scripts/package-release.py
 
 ## Marketplace
 
-The root [manifest](../manifest.json) points to the bundled `builds/spicy-lyrics-plus.mjs` and the [desktop preview](../assets/media/settings-en.png). Marketplace resolves these files from the repository branch and uses the `spicetify-extensions` topic for discovery. The same bundled module is attached to the GitHub Release. [Marketplace procedure](MARKETPLACE.md) · [v0.5.1 release notes](RELEASE-NOTES-0.5.1.md)
+The root [manifest](../manifest.json) points to the bundled `builds/spicy-lyrics-plus.mjs` and the [English fullscreen preview](../assets/media/party-monster-en.png). Marketplace resolves these files from the repository branch and uses the `spicetify-extensions` topic for discovery. The same bundled module is attached to the GitHub Release. [Marketplace procedure](MARKETPLACE.md) · [v0.5.1 release notes](RELEASE-NOTES-0.5.1.md)

@@ -2,20 +2,22 @@
   <img src="assets/brand/plus-256.png" width="100" height="100" alt="Spicy Lyrics Plus 聲波圖示">
   <h1>Spicy Lyrics Plus</h1>
   <p><a href="README.md" hreflang="en" lang="en">English</a> · <a href="README.zh-CN.md" hreflang="zh-CN" lang="zh-CN">简体中文</a> · <strong lang="zh-TW">繁體中文</strong></p>
-  <p>更多歌詞，更多語言，延續原版體驗。</p>
+  <p>更多歌詞，更多語言，更沉浸的音樂體驗。</p>
   <p>
-    <a href="CHANGELOG.md"><img alt="版本 0.5.0" src="https://img.shields.io/badge/Version-0.5.0-835bd4?style=flat-square&amp;labelColor=29233b"></a>
+    <a href="CHANGELOG.md"><img alt="版本 0.5.1" src="https://img.shields.io/badge/Version-0.5.1-835bd4?style=flat-square&amp;labelColor=29233b"></a>
     <a href="docs/COMPATIBILITY.md"><img alt="算繪器基準 6.5.10" src="https://img.shields.io/badge/Spicy%20Lyrics-6.5.10-835bd4?style=flat-square&amp;labelColor=29233b"></a>
     <a href="LICENSE-SCOPE.md"><img alt="AGPL-3.0-only" src="https://img.shields.io/badge/License-AGPL--3.0--only-835bd4?style=flat-square&amp;labelColor=29233b"></a>
   </p>
-  <p><a href="#安裝">安裝</a> · <a href="docs/RELEASE.md#download">下載</a> · <a href="#歌詞體驗">歌詞體驗</a> · <a href="#日常操作">日常操作</a> · <a href="docs/INSTALL.zh-CN.md">使用文件（簡體中文）</a></p>
+  <p><a href="#安裝">安裝</a> · <a href="docs/RELEASE.md#download">下載</a> · <a href="#歌詞體驗">歌詞體驗</a> · <a href="#日常操作">日常操作</a> · <a href="docs/INSTALL.zh-TW.md">使用文件</a></p>
 </div>
 
-**Spicy Lyrics Plus 是 Spotify 桌面版的獨立歌詞擴充功能。** 在一般頁面、劇院、全螢幕、緊湊模式或浮動歌詞視窗中跟著唱。動態背景、多來源歌詞、診斷和 TTML 匯入都整合在同一個擴充功能。
+**Spicy Lyrics Plus 是 Spotify 桌面版的獨立歌詞擴充功能。** 逐字跟唱，以專輯封面產生動態背景，自動比對多來源歌詞，並可切換十種介面語言。
 
-本專案是非官方獨立衍生版本，基於 [Spicy Lyrics 6.5.10](https://github.com/Spikerko/spicy-lyrics/tree/6.5.10) 獨立維護，Spring 和 Bloom 算繪器會一起建置與發行。安裝 Plus 只需要 Spotify 桌面版和 Spicetify。
+<p align="center"><img src="assets/media/party-monster-zh-TW.webp" width="860" alt="繁體中文介面中 Party Monster 的 Bloom 全螢幕逐字歌詞"></p>
+<p align="center"><a href="https://open.spotify.com/track/6g47PHDHAHicbjbBlPQSAJ">Party Monster — The Weeknd</a> · Apple Music 逐字歌詞</p>
 
-<p align="center"><img src="assets/media/fullscreen-zh-TW.png" width="860" alt="繁體中文介面下的全螢幕歌詞效果"></p>
+<p align="center"><img src="assets/media/bi-shang-guan-zh-TW.webp" width="860" alt="繁體中文介面中《壁上观 - DJ亚明版》的 Bloom 全螢幕逐字歌詞"></p>
+<p align="center"><a href="https://open.spotify.com/track/6jVMjyKSofa7zZX9tmAvaW">壁上观 - DJ亚明版 — 邓寓君（等什么君）</a> · QQ 音樂逐字歌詞</p>
 
 ## 歌詞體驗
 
@@ -23,7 +25,7 @@
 | --- | --- |
 | **跟著歌曲逐字唱** | 有逐字時間軸時，內建算繪器會按字詞或音節高亮。逐行歌詞隨播放推進，純文字歌詞則以靜態方式呈現。符合格式的 TTML 也可包含和聲、對唱與羅馬拼音。 |
 | **依喜好布置歌詞頁** | 選擇一般歌詞頁面、劇院、全螢幕或緊湊模式。Plus 內建 Spring 和 Bloom 算繪器、動態背景，以及版面配置、字型和播放設定。[原版展示與指南](https://github.com/Spikerko/spicy-lyrics/tree/6.5.10) |
-| **邊看歌詞邊控制播放** | Plus 內建播放控制、佇列與下一首預覽。Plus 將小愛心放在 Dock 設定齒輪旁，並與 Spotify「已按讚歌曲」同步。 |
+| **邊看歌詞邊控制播放** | 在歌詞介面播放、暫停、切歌或查看播放佇列。 |
 | **使用熟悉的介面語言** | Plus 的設定、按鈕提示、歌詞管理器和診斷支援多種語言。可使用英文或目前語言搜尋設定。預設跟隨 Spotify 語言，也可即時切換。歌詞、歌名和藝人保留來源文字。 |
 | **使用自備歌詞** | 在原版「歌詞管理器」暫時匯入 TTML，或將檔案存入本機歌詞庫。手動匯入或指定的歌詞，優先於 Plus 自動配對。 |
 
@@ -45,13 +47,18 @@ Plus 預設使用品質優先策略，自動查詢所有可用來源。TTML 匯�
 
 ## 安裝
 
-為 Spotify 桌面版安裝 [Spicetify 與 Marketplace](https://spicetify.app/docs/getting-started)。
+為 Spotify 桌面版[安裝 Spicetify](https://spicetify.app/docs/getting-started)，接著擇一安裝方式。
 
-- **Marketplace** — 開啟 **Extensions**，搜尋 **Spicy Lyrics Plus**，按下 **Install** 後選擇立即重新載入。正式上架後需等待 GitHub 索引。
-- **GitHub Releases** — 從 [Releases](https://github.com/luolisen/spicy-lyrics-plus/releases) 下載完整套件。macOS 解壓縮後執行 `./manage.sh install`。[手動安裝、更新與回復](docs/INSTALL.zh-CN.md) · [移除說明](docs/UNINSTALL.md)
-- **從舊版移轉** — 先從各自的安裝管道停用原版 Spicy Lyrics 及 0.4.x 伴生版本。Plus 選用一種安裝方式即可。[移轉說明](docs/MIGRATION-0.5.0.md)
+- **Marketplace** — 開啟 Marketplace 的 **Extensions**，搜尋 **Spicy Lyrics Plus**，按下 **Install** 後選擇立即重新載入。
+- **[Windows PowerShell](docs/INSTALL.zh-TW.md#windows-powershell)**
+- **[macOS 終端機](docs/INSTALL.zh-TW.md#macos-terminal)**
+- **[Linux 終端機](docs/INSTALL.zh-TW.md#linux-terminal)**
+- **[手動安裝](docs/INSTALL.zh-TW.md#manual)**
+- **[選用歌詞助手](docs/INSTALL.zh-TW.md#helper)**
 
-首次開啟 Plus 歌詞頁面時，會顯示 Spicy Lyrics 上游的資料傳輸說明。選擇「授權並自動使用」後，上游立即加入查詢，播放可繼續。LRCLIB 隨時可用。若需要三個額外來源，macOS 使用者可在下載的完整套件中執行一次 `./manage.sh helper install`。Plus 會自動連線至執行中的助手。[助手安裝說明](docs/HELPER.md)
+從舊版移轉時，請先透過原安裝管道停用原版 Spicy Lyrics 和 0.4.x 伴生擴充功能。[移轉與還原](docs/MIGRATION-0.5.0.md) · [解除安裝](docs/UNINSTALL.md)
+
+首次開啟 Plus 歌詞頁面時，請閱讀 Spicy Lyrics 上游服務的資料傳輸說明。選擇「同意並啟用」後，上游立即參與查詞。LRCLIB 隨時可用，Plus 會自動連線至執行中的歌詞助手。
 
 ## 日常操作
 
@@ -65,6 +72,8 @@ Plus 預設使用品質優先策略，自動查詢所有可用來源。TTML 匯�
 診斷面板會分別顯示找不到歌詞和網路錯誤。手動選擇 DJ、混音或變速版本時，請先確認候選結果對應目前錄音，再試聽並核對時間軸。
 
 ## 相容性、資料與回報
+
+本專案是基於 [Spicy Lyrics 6.5.10](https://github.com/Spikerko/spicy-lyrics/tree/6.5.10) 的非官方獨立衍生版本，內建 Spring 和 Bloom 算繪器。
 
 - 已在 **macOS ARM64** 驗證 Spotify **1.3.9.2055** 和 Spicetify **2.46.7**。Windows、Linux 與 Intel macOS 提供安裝步驟，待桌面實測。請參閱[測試報告](docs/STANDALONE-TESTS.md)、[相容性](docs/COMPATIBILITY.md)與[移轉及回復](docs/MIGRATION-0.5.0.md)。
 - 啟用上游後，Plus 會將目前的 Spotify 存取權杖與曲目 ID 傳送至 `https://api.spicylyrics.org/query`，執行原版查詢。LRCLIB 與選用的本機助手會收到曲目資料。歌詞快取與設定存放於本機。[來源審查](docs/RELEASE-AUDIT.md) · [安全說明](SECURITY.md)

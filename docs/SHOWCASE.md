@@ -1,15 +1,15 @@
 # Showcase / 实机展示
 
-The screenshots show the released Plus 0.5.0 build running in an isolated Spotify Desktop client. All three languages use the same 1440 × 900 viewport, Bloom renderer, background, layout and playback position. The fullscreen captures use an original English TTML demo, with demo cover art and track labels. The settings captures are cropped to the 899 × 669 settings panel.
+These silent fullscreen loops show playback in an isolated Spotify Desktop client running the released Spicy Lyrics Plus v0.5.1 module. Both tracks use Bloom and the animated Kawarp background generated from the album cover. The controls fade away while the lyrics are playing. Each interface language uses the same passage for a given track. Lyrics and track metadata appear in their source language.
 
-| Interface | Fullscreen lyrics | Settings |
-| --- | --- | --- |
-| English | [Fullscreen](../assets/media/fullscreen-en.png) | [Settings and Marketplace preview](../assets/media/settings-en.png) |
-| 简体中文 | [全屏歌词](../assets/media/fullscreen-zh-CN.png) | [简体中文设置](../assets/media/settings-zh-CN.png) |
-| 繁體中文 | [全螢幕歌詞](../assets/media/fullscreen-zh-TW.png) | [繁體中文設定](../assets/media/settings-zh-TW.png) |
+| Interface | [Party Monster — The Weeknd](https://open.spotify.com/track/6g47PHDHAHicbjbBlPQSAJ) | [壁上观 - DJ亚明版 — 邓寓君（等什么君）](https://open.spotify.com/track/6jVMjyKSofa7zZX9tmAvaW) | Interface settings |
+| --- | --- | --- | --- |
+| English | [Fullscreen loop](../assets/media/party-monster-en.webp) · [Marketplace still](../assets/media/party-monster-en.png) | [Fullscreen loop](../assets/media/bi-shang-guan-en.webp) | [Settings](../assets/media/settings-en.png) |
+| 简体中文 | [全屏动图](../assets/media/party-monster-zh-CN.webp) | [全屏动图](../assets/media/bi-shang-guan-zh-CN.webp) | [简体中文设置](../assets/media/settings-zh-CN.png) |
+| 繁體中文 | [全螢幕動圖](../assets/media/party-monster-zh-TW.webp) | [全螢幕動圖](../assets/media/bi-shang-guan-zh-TW.webp) | [繁體中文設定](../assets/media/settings-zh-TW.png) |
 
-[已知界面本地化问题](KNOWN-ISSUES.md)
+**Party Monster** uses Apple Music word timing. **壁上观 - DJ亚明版** uses QQ Music word timing through the optional local helper. The 1120 × 700 WebP loops run for about seven seconds each. The Marketplace still is 1440 × 900. The settings captures show the Interface tab and are cropped to the 940 × 700 panel.
 
-The 0.4.0 desktop review covered fullscreen word-synced lyrics, Chinese DJ-style fallback with original demo lyrics, the Simplified Chinese Spicy Lyrics settings, live language switching, the Dock Like button, and diagnostics with manual candidate selection. Local review captures are kept out of the public distribution. See the [desktop verification notes](STAGE4-TESTS.md) and the [release audit](RELEASE-AUDIT.md).
+动图来自正式发行的 Plus v0.5.1 实机播放，使用 Bloom 逐字渲染和随专辑封面变化的 Kawarp 动态背景。两首歌曲分别使用 Apple Music 和 QQ 音乐的同步逐字歌词，歌词保留来源文字。
 
-0.4.0 桌面验收涵盖全屏逐字、原创中文 DJ 示例补全、原版简体中文设置、语言实时切换、Dock 收藏以及诊断与手动选词。截图留在本地审阅材料中。[桌面验证记录](STAGE4-TESTS.md) · [发行审计](RELEASE-AUDIT.md)
+[Known interface localization issues / 已知界面本地化问题](KNOWN-ISSUES.md)
