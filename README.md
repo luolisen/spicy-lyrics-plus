@@ -47,18 +47,161 @@ LRCLIB runs directly from the extension. The authorized Spicy Lyrics service use
 
 ## Install
 
-[Install Spicetify](https://spicetify.app/docs/getting-started) for Spotify Desktop, then choose one installation method.
+Use Spotify Desktop. Plus v0.5.1 has been verified on **Apple silicon macOS**. Windows, Linux and Intel macOS await desktop verification.
 
-- **Marketplace** — Open **Extensions** in Marketplace, search for **Spicy Lyrics Plus**, click **Install**, and choose **Reload now**.
-- **[Windows PowerShell](docs/INSTALL.md#windows-powershell)**
-- **[macOS Terminal](docs/INSTALL.md#macos-terminal)**
-- **[Linux Terminal](docs/INSTALL.md#linux-terminal)**
-- **[Manual installation](docs/INSTALL.md#manual)**
-- **[Optional lyrics helper](docs/INSTALL.md#helper)**
+### Step 1 — Install Spicetify
 
-When switching from an older installation, remove Spicy Lyrics and the 0.4.x companion through their original installation channels. [Migration and rollback](docs/MIGRATION-0.5.0.md) · [Uninstall](docs/UNINSTALL.md)
+Skip this step if Spicetify is already installed. If Spotify is new, open it and sign in before running the installer.
 
-Open the Plus lyrics page and review the one-time Spicy Lyrics data-sharing notice. Choosing **Agree and enable** immediately adds the upstream service to lyrics lookup. LRCLIB is available either way, and Plus automatically detects a running helper.
+**Windows · PowerShell**
+
+```powershell
+iwr -useb https://raw.githubusercontent.com/spicetify/cli/main/install.ps1 | iex
+```
+
+**macOS / Linux · Terminal**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/spicetify/cli/main/install.sh | sh
+```
+
+On Linux, use a supported Spotify package. Snap requires switching to a supported package. [Spicetify’s Linux guide](https://spicetify.app/docs/getting-started#linux)
+
+### Step 2 — Install Marketplace
+
+If **Marketplace** is already visible in Spotify, or you plan to install Plus from GitHub Releases, continue to Step 3. The Spicetify installer can also offer to install Marketplace.
+
+**Windows · PowerShell**
+
+```powershell
+iwr -useb https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.ps1 | iex
+```
+
+**macOS / Linux · Terminal**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.sh | sh
+```
+
+### Step 3 — Install Spicy Lyrics Plus
+
+**Marketplace** → **Extensions** → search **Spicy Lyrics Plus** → **Install** → **Reload now**.
+
+The repository appears in GitHub’s `spicetify-extensions` topic search, which Marketplace uses for discovery. If the entry is missing in your client, use [GitHub Releases](https://github.com/luolisen/spicy-lyrics-plus/releases/tag/v0.5.1). Choose one installation method. If you have an older installation, see Step 5 before continuing.
+
+For a first-time Spicetify setup without Marketplace, run `spicetify backup apply` before using a release installation method below.
+
+<details>
+<summary>Windows · PowerShell</summary>
+
+Run in an empty folder. This downloads and verifies v0.5.1 before installing.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$base = 'https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1'
+$module = 'spicy-lyrics-plus.mjs'
+Invoke-WebRequest -UseBasicParsing -Uri "$base/$module" -OutFile $module
+Invoke-WebRequest -UseBasicParsing -Uri "$base/SHA256SUMS" -OutFile 'SHA256SUMS'
+$entry = Select-String -Path 'SHA256SUMS' -Pattern '^[0-9a-f]{64}\s+\*?spicy-lyrics-plus\.mjs$'
+if (-not $entry -or (Get-FileHash -Path $module -Algorithm SHA256).Hash -ne ($entry.Line -split '\s+')[0]) {
+    throw 'Spicy Lyrics Plus checksum verification failed.'
+}
+$userdata = spicetify path userdata
+if ($LASTEXITCODE -ne 0 -or -not $userdata) { throw 'Spicetify userdata path is unavailable.' }
+$extensions = Join-Path $userdata 'Extensions'
+New-Item -ItemType Directory -Path $extensions -Force | Out-Null
+Copy-Item $module -Destination $extensions -Force
+spicetify config extensions $module
+if ($LASTEXITCODE -ne 0) { throw 'Spicetify extension registration failed.' }
+spicetify apply
+```
+
+</details>
+
+<details>
+<summary>macOS · Terminal</summary>
+
+Run in an empty folder. This downloads and verifies v0.5.1 before installing.
+
+```bash
+base='https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1'
+archive='spicy-lyrics-plus-0.5.1.tar.gz'
+curl -fLO "$base/$archive" &&
+  curl -fLO "$base/SHA256SUMS" &&
+  awk -v name="$archive" '$2 == name' SHA256SUMS | shasum -a 256 -c - &&
+  tar -xzf "$archive" &&
+  (cd 'spicy-lyrics-plus-0.5.1' && ./manage.sh install)
+```
+
+</details>
+
+<details>
+<summary>Linux · Terminal</summary>
+
+Run in an empty folder. This downloads and verifies v0.5.1 before installing.
+
+```bash
+base='https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1'
+module='spicy-lyrics-plus.mjs'
+curl -fLO "$base/$module" &&
+  curl -fLO "$base/SHA256SUMS" &&
+  awk -v name="$module" '$2 == name' SHA256SUMS | sha256sum -c - &&
+  userdata="$(spicetify path userdata)" &&
+  test -n "$userdata" &&
+  extensions="$userdata/Extensions" &&
+  mkdir -p "$extensions" &&
+  cp "$module" "$extensions/" &&
+  spicetify config extensions "$module" &&
+  spicetify apply
+```
+
+</details>
+
+<details>
+<summary>Manual installation</summary>
+
+Download [spicy-lyrics-plus.mjs](https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1/spicy-lyrics-plus.mjs) and compare its SHA-256 against [SHA256SUMS](https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1/SHA256SUMS). Use `Get-FileHash ./spicy-lyrics-plus.mjs -Algorithm SHA256` on Windows, `shasum -a 256 spicy-lyrics-plus.mjs` on macOS, or `sha256sum spicy-lyrics-plus.mjs` on Linux. Copy the verified module into the `Extensions` folder at the location printed by `spicetify path userdata`, then run:
+
+```sh
+spicetify config extensions spicy-lyrics-plus.mjs
+spicetify apply
+```
+
+</details>
+
+### Step 4 — Add the optional lyrics helper
+
+The helper adds NetEase Cloud Music, QQ Music and KuGou. It requires **Node.js 22 or later**. Plus automatically connects to a running compatible helper. Marketplace installs the main extension, and you can add the helper separately.
+
+Download and extract the [helper archive](https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1/spicy-lyrics-plus-0.5.1-helper.tar.gz) or the [full release archive](https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1/spicy-lyrics-plus-0.5.1.tar.gz). [SHA-256 checksums](https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1/SHA256SUMS)
+
+**macOS · From the helper archive**
+
+```sh
+./scripts/helper-macos.sh install
+```
+
+**macOS · From the full archive**
+
+```sh
+./manage.sh helper install
+```
+
+**Windows / Linux / macOS · Run in the foreground**
+
+Run this from the extracted folder and keep the terminal open.
+
+```sh
+node dist/cn-lyrics-helper.mjs
+```
+
+### Step 5 — Start using Plus
+
+After a command-line or manual install, quit and reopen Spotify. Play a track and open Plus with the lyrics button in the playbar. On first use, review the data-sharing notice and choose **Agree and enable** if you want to use the Spicy Lyrics upstream service. Plus automatically combines available sources in **Quality first** mode. LRCLIB is available immediately.
+
+**Migrating from an older installation?** Disable the original Spicy Lyrics and the Plus 0.4.x companion through their original installation channels before enabling standalone Plus. On macOS, `./manage.sh install --replace-existing` can switch older Spicetify CLI registrations.
+
+[Migration and rollback](docs/MIGRATION-0.5.0.md) · [Uninstall](docs/UNINSTALL.md) · [Troubleshooting](docs/MARKETPLACE.md)
 
 ## Everyday controls
 

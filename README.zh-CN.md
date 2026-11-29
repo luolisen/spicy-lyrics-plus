@@ -47,18 +47,161 @@ Plus 默认使用质量优先策略，自动查询所有可用来源。TTML 导�
 
 ## 安装
 
-为 Spotify 桌面版[安装 Spicetify](https://spicetify.app/docs/getting-started)，然后选择一种安装方式。
+请使用 Spotify 桌面版。Plus v0.5.1 已在 **Apple 芯片的 macOS** 上实机验证。Windows、Linux 和 Intel macOS 尚待实机验证。
 
-- **Marketplace** — 打开 Marketplace 的 **Extensions**，搜索 **Spicy Lyrics Plus**，点击 **Install** 后选择立即重新加载。
-- **[Windows PowerShell](docs/INSTALL.zh-CN.md#windows-powershell)**
-- **[macOS 终端](docs/INSTALL.zh-CN.md#macos-terminal)**
-- **[Linux 终端](docs/INSTALL.zh-CN.md#linux-terminal)**
-- **[手动安装](docs/INSTALL.zh-CN.md#manual)**
-- **[可选歌词助手](docs/INSTALL.zh-CN.md#helper)**
+### 步骤 1 — 安装 Spicetify
 
-从旧版切换时，先通过原安装渠道停用原版 Spicy Lyrics 和 0.4.x 伴生扩展。[迁移与回滚](docs/MIGRATION-0.5.0.md) · [卸载](docs/UNINSTALL.md)
+已安装 Spicetify 的用户可跳过。首次安装 Spotify 时，请先打开并登录，再运行安装命令。
 
-首次打开 Plus 歌词页面时，请阅读 Spicy Lyrics 上游服务的数据传输说明。选择「同意并启用」后，上游立即参与查词。LRCLIB 始终可用，Plus 会自动连接正在运行的歌词助手。
+**Windows · PowerShell**
+
+```powershell
+iwr -useb https://raw.githubusercontent.com/spicetify/cli/main/install.ps1 | iex
+```
+
+**macOS / Linux · 终端**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/spicetify/cli/main/install.sh | sh
+```
+
+Linux 上请使用 Spicetify 支持的 Spotify 安装包。Snap 用户需换用受支持的安装包。[Spicetify Linux 指南](https://spicetify.app/docs/getting-started#linux)
+
+### 步骤 2 — 安装 Marketplace
+
+Spotify 中已有 **Marketplace** 入口，或打算从 GitHub Releases 安装 Plus，可跳到步骤 3。步骤 1 的脚本也可能提示安装 Marketplace。
+
+**Windows · PowerShell**
+
+```powershell
+iwr -useb https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.ps1 | iex
+```
+
+**macOS / Linux · 终端**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/spicetify/marketplace/main/resources/install.sh | sh
+```
+
+### 步骤 3 — 安装 Spicy Lyrics Plus
+
+打开 **Marketplace** → **Extensions** → 搜索 **Spicy Lyrics Plus** → **Install** → **Reload now**。
+
+Marketplace 通过 GitHub 的 `spicetify-extensions` 主题发现扩展，本仓库已可通过该主题搜到。如果客户端没有显示条目，可用 [GitHub Releases](https://github.com/luolisen/spicy-lyrics-plus/releases/tag/v0.5.1) 安装。请选择一种安装方式。从旧版切换时，请先看步骤 5 的迁移说明。
+
+如果刚装好 Spicetify 并跳过了 Marketplace，请先执行 `spicetify backup apply`，再使用下方的发行包安装方式。
+
+<details>
+<summary>Windows · PowerShell</summary>
+
+在空目录中运行。命令会下载并校验 v0.5.1，再执行安装。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$base = 'https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1'
+$module = 'spicy-lyrics-plus.mjs'
+Invoke-WebRequest -UseBasicParsing -Uri "$base/$module" -OutFile $module
+Invoke-WebRequest -UseBasicParsing -Uri "$base/SHA256SUMS" -OutFile 'SHA256SUMS'
+$entry = Select-String -Path 'SHA256SUMS' -Pattern '^[0-9a-f]{64}\s+\*?spicy-lyrics-plus\.mjs$'
+if (-not $entry -or (Get-FileHash -Path $module -Algorithm SHA256).Hash -ne ($entry.Line -split '\s+')[0]) {
+    throw 'Spicy Lyrics Plus checksum verification failed.'
+}
+$userdata = spicetify path userdata
+if ($LASTEXITCODE -ne 0 -or -not $userdata) { throw 'Spicetify userdata path is unavailable.' }
+$extensions = Join-Path $userdata 'Extensions'
+New-Item -ItemType Directory -Path $extensions -Force | Out-Null
+Copy-Item $module -Destination $extensions -Force
+spicetify config extensions $module
+if ($LASTEXITCODE -ne 0) { throw 'Spicetify extension registration failed.' }
+spicetify apply
+```
+
+</details>
+
+<details>
+<summary>macOS · 终端</summary>
+
+在空目录中运行。命令会下载并校验 v0.5.1，再执行安装。
+
+```bash
+base='https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1'
+archive='spicy-lyrics-plus-0.5.1.tar.gz'
+curl -fLO "$base/$archive" &&
+  curl -fLO "$base/SHA256SUMS" &&
+  awk -v name="$archive" '$2 == name' SHA256SUMS | shasum -a 256 -c - &&
+  tar -xzf "$archive" &&
+  (cd 'spicy-lyrics-plus-0.5.1' && ./manage.sh install)
+```
+
+</details>
+
+<details>
+<summary>Linux · 终端</summary>
+
+在空目录中运行。命令会下载并校验 v0.5.1，再执行安装。
+
+```bash
+base='https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1'
+module='spicy-lyrics-plus.mjs'
+curl -fLO "$base/$module" &&
+  curl -fLO "$base/SHA256SUMS" &&
+  awk -v name="$module" '$2 == name' SHA256SUMS | sha256sum -c - &&
+  userdata="$(spicetify path userdata)" &&
+  test -n "$userdata" &&
+  extensions="$userdata/Extensions" &&
+  mkdir -p "$extensions" &&
+  cp "$module" "$extensions/" &&
+  spicetify config extensions "$module" &&
+  spicetify apply
+```
+
+</details>
+
+<details>
+<summary>手动安装</summary>
+
+下载 [spicy-lyrics-plus.mjs](https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1/spicy-lyrics-plus.mjs)，与 [SHA256SUMS](https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1/SHA256SUMS) 核对 SHA-256。Windows 用 `Get-FileHash ./spicy-lyrics-plus.mjs -Algorithm SHA256`，macOS 用 `shasum -a 256 spicy-lyrics-plus.mjs`，Linux 用 `sha256sum spicy-lyrics-plus.mjs`。将校验后的模块复制到 `spicetify path userdata` 返回目录的 `Extensions` 文件夹，再运行下列命令。
+
+```sh
+spicetify config extensions spicy-lyrics-plus.mjs
+spicetify apply
+```
+
+</details>
+
+### 步骤 4 — 安装可选歌词助手
+
+助手提供网易云音乐、QQ 音乐和酷狗音乐歌词源，需要 **Node.js 22 或以上**。Plus 会自动连接正在运行的兼容助手。Marketplace 安装主扩展，助手可单独安装。
+
+下载并解压[独立助手包](https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1/spicy-lyrics-plus-0.5.1-helper.tar.gz)或[完整发行包](https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1/spicy-lyrics-plus-0.5.1.tar.gz)。[SHA-256 校验文件](https://github.com/luolisen/spicy-lyrics-plus/releases/download/v0.5.1/SHA256SUMS)
+
+**macOS · 使用独立助手包**
+
+```sh
+./scripts/helper-macos.sh install
+```
+
+**macOS · 使用完整发行包**
+
+```sh
+./manage.sh helper install
+```
+
+**Windows / Linux / macOS · 前台运行**
+
+在解压目录执行以下命令，并保持终端开启。
+
+```sh
+node dist/cn-lyrics-helper.mjs
+```
+
+### 步骤 5 — 开始使用
+
+用命令或手动安装后，完全退出并重新打开 Spotify。播放歌曲，点击播放栏里的歌词按钮打开 Plus。首次使用时请阅读数据传输说明。如需接入 Spicy Lyrics 上游服务，选择「同意并启用」。Plus 默认以「质量优先」策略自动融合可用歌词源，LRCLIB 开箱可用。
+
+**从旧版迁移**时，先通过原渠道停用原版 Spicy Lyrics 和 Plus 0.4.x 伴生扩展，再启用独立 Plus。macOS 完整包也可用 `./manage.sh install --replace-existing` 切换由 Spicetify 命令注册的旧扩展。
+
+[迁移与回滚](docs/MIGRATION-0.5.0.md) · [卸载](docs/UNINSTALL.md) · [故障排查](docs/MARKETPLACE.md)
 
 ## 日常操作
 
