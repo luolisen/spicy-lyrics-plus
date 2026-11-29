@@ -6,9 +6,10 @@ The 0.5.0 build is prepared for local review. The public release channel still c
 
 | Local build artifact | Contents |
 | --- | --- |
+| `dist/spicy-lyrics-plus.mjs` | Same prebuilt entry as the Marketplace manifest |
 | `dist/spicy-lyrics-plus-0.5.0.tar.gz` | Standalone module, optional helper, license notices, complete source and installer |
 | `dist/spicy-lyrics-plus-0.5.0-helper.tar.gz` | Optional Node.js helper, installation instructions and corresponding helper source |
-| `dist/SHA256SUMS` | SHA-256 checksums for both archives |
+| `dist/SHA256SUMS` | SHA-256 checksums for the module and both archives |
 
 ## Reproduce
 
@@ -26,4 +27,4 @@ python3 scripts/package-release.py
 
 ## Marketplace
 
-The root [manifest](../manifest.json) points directly to the bundled `builds/spicy-lyrics-plus.mjs` and the original Plus mark. Marketplace resolves the files from the repository branch and loads a `.mjs` entry as a module. The `spicetify-extensions` topic is the opt-in for public discovery. The candidate has its manifest and entry locally. The public topic, branch and Release require the user's publication approval. Search and click-to-install in the live Marketplace are verified after that approval. [Publishing rules](https://github.com/spicetify/marketplace/wiki/Publishing-to-Marketplace) · [Loader source](https://github.com/spicetify/marketplace/blob/20fb5bcbf1a08255fd2285d2624d5b2d82970108/src/extensions/extension.tsx)
+The root [manifest](../manifest.json) points directly to the bundled `builds/spicy-lyrics-plus.mjs` and the [desktop preview](../assets/media/standalone-settings.png). Marketplace resolves the files from the repository branch and loads a GitHub-hosted `.mjs` entry as a module. The `spicetify-extensions` topic enables public discovery. The public topic, branch and Release await publication approval. Search and install from the public catalog are checked after indexing. [Marketplace procedure](MARKETPLACE.md) · [Release notes](RELEASE-NOTES-0.5.0.md) · [Authorization review](RELEASE-GATE-0.5.0.md)

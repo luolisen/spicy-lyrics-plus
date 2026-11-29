@@ -6,14 +6,16 @@
   <p>
     <a href="CHANGELOG.md"><img alt="版本 0.5.0" src="https://img.shields.io/badge/Version-0.5.0-835bd4?style=flat-square&amp;labelColor=29233b"></a>
     <a href="docs/COMPATIBILITY.md"><img alt="算繪器基準 6.5.10" src="https://img.shields.io/badge/Spicy%20Lyrics-6.5.10-835bd4?style=flat-square&amp;labelColor=29233b"></a>
-    <a href="docs/STABILITY.zh-CN.md"><img alt="本機建置" src="https://img.shields.io/badge/Status-local%20build-835bd4?style=flat-square&amp;labelColor=29233b"></a>
+    <a href="LICENSE-SCOPE.md"><img alt="AGPL-3.0-only" src="https://img.shields.io/badge/License-AGPL--3.0--only-835bd4?style=flat-square&amp;labelColor=29233b"></a>
   </p>
   <p><a href="#安裝">安裝</a> · <a href="docs/RELEASE.md#download">下載</a> · <a href="#歌詞體驗">歌詞體驗</a> · <a href="#日常操作">日常操作</a> · <a href="docs/INSTALL.zh-CN.md">使用文件（簡體中文）</a></p>
 </div>
 
 **Spicy Lyrics Plus 是 Spotify 桌面版的獨立歌詞擴充功能。** 在一般頁面、劇院、全螢幕、緊湊模式或浮動歌詞視窗中跟著唱。動態背景、多來源歌詞、診斷和 TTML 匯入都整合在同一個擴充功能。
 
-本專案基於 [Spicy Lyrics 6.5.10](https://github.com/Spikerko/spicy-lyrics/tree/6.5.10) 獨立維護，Spring 和 Bloom 算繪器會一起建置與發行。安裝 Plus 只需要 Spotify 桌面版和 Spicetify。
+本專案是非官方獨立衍生版本，基於 [Spicy Lyrics 6.5.10](https://github.com/Spikerko/spicy-lyrics/tree/6.5.10) 獨立維護，Spring 和 Bloom 算繪器會一起建置與發行。安裝 Plus 只需要 Spotify 桌面版和 Spicetify。
+
+<p align="center"><img src="assets/media/standalone-settings.png" width="860" alt="Spotify 桌面版中實際執行的 Plus 設定"></p>
 
 ## 歌詞體驗
 
@@ -34,18 +36,20 @@
 | 策略 | Plus 何時搜尋替代歌詞 |
 | --- | --- |
 | **品質優先**（預設） | 補全缺少的歌詞，也可把正確配對的純文字升級為逐行或逐字，或將逐行升級為逐字。 |
-| **預設來源優先** | 先查詢預設來源 LRCLIB。找不到可靠配對時，嘗試已啟用的助手來源。 |
+| **上游優先** | 先查已啟用的 Spicy Lyrics 上游服務，再嘗試 LRCLIB 和已啟用的助手來源。 |
 | **第三方優先** | 按設定的來源順序挑選通過驗證的候選結果，並保護手動歌詞。 |
 
-擴充功能會直接查詢 LRCLIB。選用的本機助手提供網易雲音樂、酷狗和 QQ 音樂。[歌詞來源支援與限制](docs/PROVIDERS.md)
+擴充功能會直接查詢 LRCLIB。選用的本機助手提供網易雲音樂、酷狗和 QQ 音樂。Plus 主程式可獨立啟用原版 6.5.10 的上游查詢。[歌詞來源支援與限制](docs/PROVIDERS.md)
 
 ## 安裝
 
-1. 安裝 **Spotify 桌面版**和 [Spicetify](https://spicetify.app/docs/getting-started)。
-2. 解壓縮 [0.5.0 本機建置套件](docs/RELEASE.md#download)。在 macOS 執行 `./manage.sh install`。若已安裝原版或 0.4.x 伴生版本，執行 `./manage.sh install --replace-existing`。
-3. 關閉並重新開啟 Spotify。播放列可開啟 Plus 歌詞頁，頭像選單可開啟設定。預設使用 LRCLIB。若需要另外三個來源，安裝並啟用[選用的本機助手](docs/HELPER.md)。
+為 Spotify 桌面版安裝 [Spicetify 與 Marketplace](https://spicetify.app/docs/getting-started)。
 
-原始碼建置、Windows／Linux 和回復步驟請參閱[安裝文件（簡體中文）](docs/INSTALL.zh-CN.md)。[解除安裝說明（英文）](docs/UNINSTALL.md)
+- **Marketplace** — 開啟 **Extensions**，搜尋 **Spicy Lyrics Plus**，按下 **Install** 後選擇立即重新載入。正式上架後需等待 GitHub 索引。
+- **GitHub Releases** — 從 [Releases](https://github.com/luolisen/spicy-lyrics-plus/releases) 下載完整套件。macOS 解壓縮後執行 `./manage.sh install`。[手動安裝、更新與回復](docs/INSTALL.zh-CN.md) · [移除說明](docs/UNINSTALL.md)
+- **從舊版移轉** — 先從各自的安裝管道停用原版 Spicy Lyrics 及 0.4.x 伴生版本。Plus 選用一種安裝方式即可。[移轉說明](docs/MIGRATION-0.5.0.md)
+
+首次開啟即可使用 LRCLIB。如需原版上游，在「歌詞診斷與修正」啟用「Spicy Lyrics 上游服務」後重新啟動。網易雲音樂、酷狗和 QQ 音樂透過選用的[本機助手](docs/HELPER.md)提供。同一面板會顯示連線狀態與安裝指引。
 
 ## 日常操作
 
@@ -60,6 +64,6 @@
 
 ## 相容性、資料與回報
 
-- **0.5.0 開發建置**已可供本機驗證。請參閱[測試報告](docs/STANDALONE-TESTS.md)、[相容性](docs/COMPATIBILITY.md)與[移轉及回復](docs/MIGRATION-0.5.0.md)。
-- 搜尋會向選用的來源傳送曲目中繼資料。選用的本機助手只監聽 `127.0.0.1:17847`，Spotify 憑證留在用戶端，補全快取存於本機。[來源審查](docs/RELEASE-AUDIT.md) · [安全說明](SECURITY.md)
+- 已在 **macOS ARM64** 驗證 Spotify **1.3.9.2055** 和 Spicetify **2.46.7**。Windows、Linux 與 Intel macOS 提供安裝步驟，待桌面實測。請參閱[測試報告](docs/STANDALONE-TESTS.md)、[相容性](docs/COMPATIBILITY.md)與[移轉及回復](docs/MIGRATION-0.5.0.md)。
+- 啟用上游後，Plus 會將目前的 Spotify 存取權杖與曲目 ID 傳送至 `https://api.spicylyrics.org/query`，執行原版查詢。LRCLIB 與選用的本機助手會收到曲目資料。歌詞快取與設定存放於本機。[來源審查](docs/RELEASE-AUDIT.md) · [安全說明](SECURITY.md)
 - Plus 問題請回報至 [GitHub Issues](https://github.com/luolisen/spicy-lyrics-plus/issues)。如需原版算繪、介面與 TTML 格式資訊，請參閱 [Spicy Lyrics 指南](https://guides.spicylyrics.org/s/guides)。[版本紀錄](CHANGELOG.md) · [AGPL-3.0-only](LICENSE-SCOPE.md) · [第三方署名](THIRD_PARTY_NOTICES.md)

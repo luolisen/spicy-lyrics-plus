@@ -6,11 +6,13 @@
 | --- | --- |
 | 用户 TTML | 歌词管理器读取独立本地库，临时或持久导入均优先。旧库仅复制，保持原样。 |
 | LRCLIB | 默认在线来源。按公开规范用 `Lrclib-Client` 标识 Plus、版本和项目地址，保留退避和严格录音匹配。 |
-| 网易云、酷狗、QQ 音乐 | 保留现有接入，需要安装本机助手，并在 Plus 设置中手动开启。下文记录现有实现及各服务的公开授权状态。 |
-| Spicy Lyrics 原上游会话和服务 | 6.5.10 的查词通过上游专用会话，使用其客户端身份、Spotify 凭据相关的认证路径和受限服务。独立构建移除了会话、请求和远程加载代码。原版通过服务返回的 Apple Music、Spotify、Community 和 Unison 来源未接入本构建。 |
+| 网易云、酷狗、QQ 音乐 | 保留现有接入，Plus 默认自动使用已运行的新旧本机助手，也可在设置中关闭。下文记录现有实现及各服务的公开授权状态。 |
+| Spicy Lyrics 上游服务 | 可选来源。在 Plus 内直接沿用 6.5.10 的按 Spotify 曲目 ID 查询、登录认证、ObjPack 解包及来源署名。启用后重启生效。[接入说明](LYRICS-PIPELINE.md) |
 | 原版专用动态封面签发服务 | 已移除签发调用。Spotify Canvas、传统封面及本机动态背景路径保留。 |
 
-「默认来源优先」先查 LRCLIB，未获得可靠匹配时才使用已启用的助手来源。质量优先并发比较同步精度，第三方优先则按用户设置排序。匹配和解析保留歌词文字与原时间轴，单曲手动校准除外。 [LRCLIB API](https://lrclib.net/docs.txt) · [Spicy Lyrics Developers 条款](https://developers.spicylyrics.org/terms) · [0.4.0 歌词服务审计](RELEASE-AUDIT.md)
+「上游优先」先查询已启用的上游，无可靠结果时按 LRCLIB、助手的顺序回退。质量优先并发比较同步精度，同精度优先上游。第三方优先按用户设置排序，无可靠第三方结果时回退到上游。DJ 版只有在歌曲的完整版本名、同名发行专辑及一秒以内的时长差逐项通过，且专辑明确署名艺人栏缺失的 DJ 时，才允许以专辑署名补足艺人证据。匹配和解析保留歌词文字与原时间轴，单曲手动校准除外。 [LRCLIB API](https://lrclib.net/docs.txt) · [0.4.0 歌词服务审计](RELEASE-AUDIT.md)
+
+Spotify 自带歌词由 Spotify 客户端内部服务提供。独立 Plus 在自己的主界面和悬浮窗渲染上表来源，Spotify 的 Web API 没有可供该扩展使用的歌词端点。[Spotify Web API](https://developer.spotify.com/documentation/web-api) · [歌词管线差异](LYRICS-PIPELINE.md)
 
 ## 0.4.x 伴生版历史
 

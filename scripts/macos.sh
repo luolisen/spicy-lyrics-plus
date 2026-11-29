@@ -82,8 +82,18 @@ remove_extension() {
 
 case "${1:-}" in
   install)
-    [[ "$#" -le 2 ]] || exit 2
-    install_extension "${2:-}"
+    shift
+    replace=""
+    with_helper=false
+    for option in "$@"; do
+      case "$option" in
+        --replace-existing) replace="$option" ;;
+        --with-helper) with_helper=true ;;
+        *) echo "Unknown install option: $option" >&2; exit 2 ;;
+      esac
+    done
+    install_extension "$replace"
+    if "$with_helper"; then "$project/scripts/helper-macos.sh" install; fi
     ;;
   uninstall|rollback)
     [[ "$#" -eq 1 ]] || exit 2
@@ -94,7 +104,7 @@ case "${1:-}" in
     exec "$project/scripts/helper-macos.sh" "$2"
     ;;
   *)
-    echo "Usage: $0 install [--replace-existing] | uninstall | rollback | helper install | helper uninstall" >&2
+    echo "Usage: $0 install [--replace-existing] [--with-helper] | uninstall | rollback | helper install | helper uninstall" >&2
     exit 2
     ;;
 esac

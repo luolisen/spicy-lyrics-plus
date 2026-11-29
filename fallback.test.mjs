@@ -125,6 +125,38 @@ test("rejected original recordings are never downloadable as review choices", as
   assert(classifyTrack(track, { ...track, title: "年轮（DJ阿福版）" }).review);
 });
 
+test("a shared release can verify a DJ omitted from the lyric catalog’s performer list", () => {
+  const track = { title: "风催雨 - DJ0.8x-emo版", artists: ["费戚戚", "DJlucky小阳"],
+    album: "风催雨 (DJlucky小阳版)", durationMs: 258000 };
+  const candidate = { ...track, title: "风催雨 (DJ0.8x-emo版)", artists: ["费戚戚"] };
+  assert(matchTrack(track, candidate));
+  for (const change of [
+    { album: "" }, { album: "风催雨 (DJlucky小阳精选)" }, { durationMs: 259001 },
+    { title: "风催雨 (DJ0.8x-emo版伴奏)" }, { title: "风催雨 (DJ0.9x-emo版)" },
+    { title: "风催雨 (DJ0.8x-氛围版)" }, { title: "风催雨 (DJlucky小阳版)" },
+    { artists: ["DJlucky小阳"] }, { artists: ["费戚戚", "另一位艺人"] },
+  ]) assert(!matchTrack(track, { ...candidate, ...change }), JSON.stringify(change));
+  assert(!matchTrack({ ...track, artists: [...track.artists, "另一位艺人"] }, candidate));
+  const genericAlbum = "风催雨精选 (DJlucky小阳版)";
+  assert(!matchTrack({ ...track, album: genericAlbum }, { ...candidate, album: genericAlbum }));
+});
+
+test("exact edition, album and duration can supply plain lyrics while timed searches continue", async () => {
+  const track = { title: "晚风 - DJ版", artists: ["测试歌手"], album: "晚风单曲", durationMs: 240000 };
+  const plain = { ...track, id: "plain", title: "晚风 (DJ版)", durationMs: 239000 };
+  const shift = { ...plain, id: "other-release", album: "合集" };
+  const timed = { ...plain, id: "timed" };
+  async function lookup(withTimed) {
+    let round = 0;
+    return searchProvider("lrclib", track, new AbortController().signal, {
+      catalog: async () => ++round === 1 ? [plain, shift] : withTimed ? [timed] : [],
+      read: async (song) => ({ timing: song.id === "timed" ? "Line" : "None" }),
+    });
+  }
+  assert.deepEqual((await lookup(false)).choices.map(choice => [choice.id, choice.timing]), [["plain", "None"]]);
+  assert.deepEqual((await lookup(true)).choices.map(choice => [choice.id, choice.timing]), [["timed", "Line"], ["plain", "None"]]);
+});
+
 test("cleaning archives structured credits and keeps chorus, spoken and overlapping vocals", () => {
   const lead = { start: 40000, end: 41000, text: "我唱", words: [{ start: 40000, end: 40400, text: "我" }, { start: 40400, end: 41000, text: "唱" }] };
   const lines = [

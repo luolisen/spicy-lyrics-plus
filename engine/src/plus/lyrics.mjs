@@ -1,10 +1,14 @@
 import { atom } from "nanostores";
-import { chooseResult, getJson, LyricsParseError, MODES, PROVIDERS, searchLrclib, sourceState, trim, validResult } from "../../../src/core.mjs";
+import { candidateSummary, chooseResult, classifyTrack, getJson, LyricsParseError, MODES, PROVIDERS, RANK,
+  releaseMixerCredit, searchLrclib, sourceState, trim, validResult } from "../../../src/core.mjs";
 
-import { HELPER_URL } from "../../../src/helper-contract.mjs";
+import { HELPER_URL, LEGACY_HELPER_URL } from "../../../src/helper-contract.mjs";
 const DAY = 86_400_000;
 const NS = "spicy-lyrics-plus:standalone:";
 const DEFAULT_ORDER = [...PROVIDERS];
+const HELPER_ENDPOINTS = [HELPER_URL, LEGACY_HELPER_URL];
+const HELPER_RETRY_MS = 30_000;
+const unavailableUntil = new Map();
 const TRACK_URI = /^spotify:track:[a-zA-Z0-9]{22}$/;
 const entryKeys = { policy: "policy", aliases: "aliases", pins: "pins", offsets: "offsets", cache: "cache" };
 export const $lookup = atom(null);
@@ -67,8 +71,13 @@ export const saveOffset = (uri, ms) => Number.isInteger(ms) && Math.abs(ms) <= 1
 export const clearCache = (uri) => uri ? updateMap(entryKeys.cache, uri, null, 50) : write(entryKeys.cache, {});
 export const lookupEnabled = () => read("enabled", true) !== false;
 export const setLookupEnabled = (value) => write("enabled", value);
-export const helperEnabled = () => read("helperEnabled", false) === true;
-export const setHelperEnabled = (value) => write("helperEnabled", value);
+export const helperEnabled = () => read("helperEnabled", true) !== false;
+export const setHelperEnabled = (value) => {
+  unavailableUntil.clear();
+  return write("helperEnabled", value);
+};
+export const nativeUpstreamEnabled = () => read("nativeUpstream", false) === true;
+export const setNativeUpstreamEnabled = (enabled) => write("nativeUpstream", enabled);
 
 export function getPin(track) {
   const pin = read(entryKeys.pins, {})[track.uri];
@@ -123,22 +132,54 @@ const searchPublic = async (track, signal, manual) => {
   const { choices, ...report } = await searchLrclib(track, signal, manual);
   return { reports: { lrclib: report }, choices };
 };
-const searchHelper = async (track, signal, manual) => {
-  const data = await getJson(HELPER_URL, {
+async function searchHelper(track, signal, manual) {
+  const params = {
     title: track.title,
     artist: JSON.stringify(track.artists),
     album: track.album,
     ms: track.durationMs,
     review: manual ? "1" : "0",
     aliases: JSON.stringify(track.aliases),
-  }, signal);
-  if (!data?.reports || !Array.isArray(data.choices)) throw new LyricsParseError("Unexpected local helper response");
-  return { reports: data.reports, choices: data.choices.filter(validResult) };
-};
+  };
+  for (const endpoint of HELPER_ENDPOINTS) {
+    if (signal.aborted) throw signal.reason;
+    if (!manual && Date.now() < (unavailableUntil.get(endpoint) ?? 0)) continue;
+    const reviewLegacyMixer = !manual && endpoint === LEGACY_HELPER_URL && releaseMixerCredit(track);
+    let data;
+    try {
+      data = await getJson(endpoint, reviewLegacyMixer ? { ...params, review: "1" } : params, signal);
+    } catch (error) {
+      // Only fail over on a failed connection. An HTTP/provider error from a
+      // reachable helper belongs to that request and should not trigger a second lookup.
+      if (!(error instanceof TypeError) || signal.aborted) throw error;
+      unavailableUntil.set(endpoint, Date.now() + HELPER_RETRY_MS);
+      continue;
+    }
+    unavailableUntil.delete(endpoint);
+    if (!data?.reports || !Array.isArray(data.choices)) throw new LyricsParseError("Unexpected local helper response");
+    const choices = data.choices.filter(validResult);
+    if (reviewLegacyMixer) {
+      // Recheck the old helper's review results with the standalone matcher.
+      for (const choice of choices) {
+        if (choice.timing === "None" || !choice.match?.review) continue;
+        const match = classifyTrack(track, choice.match);
+        if (!match.auto) continue;
+        choice.match = candidateSummary(choice.match, match);
+        const report = data.reports[choice.provider];
+        if (!report) continue;
+        report.state = "matched";
+        report.candidates = report.candidates?.map((row) => row.id === choice.match.id ? { ...row, ...choice.match } : row);
+      }
+    }
+    return { reports: data.reports, choices };
+  }
+  throw new TypeError("Local lyrics helper unavailable");
+}
 
 export async function findLyrics(track, parentSignal, { manual = false, policy = readPolicy(),
-  publicSearch = searchPublic, helperSearch = searchHelper, includeHelper = true } = {}) {
+  publicSearch = searchPublic, helperSearch = searchHelper, includeHelper = true, upstreamSearch, cachedFallback } = {}) {
   const results = { choices: [], reports: {} };
+  let upstream;
   async function query(provider, method, timeout) {
     const signal = AbortSignal.any([parentSignal, AbortSignal.timeout(timeout)]);
     try {
@@ -149,26 +190,56 @@ export async function findLyrics(track, parentSignal, { manual = false, policy =
       results.reports[provider] = { state: sourceState(error, signal), candidates: [] };
     }
   }
-  if (!manual && policy.mode === "original") {
-    await query("lrclib", publicSearch, 4900);
-    if (includeHelper && !chooseResult(results.choices, policy.mode, policy.priority) && !parentSignal.aborted) {
-      await query("cn", helperSearch, 7600);
+  async function queryExternal() {
+    if (cachedFallback) {
+      results.choices.push(cachedFallback);
+    } else if (!manual && policy.mode === "original") {
+      await query("lrclib", publicSearch, 4900);
+      if (includeHelper && !chooseResult(results.choices, policy.mode, policy.priority) && !parentSignal.aborted) {
+        await query("cn", helperSearch, 7600);
+      }
+    } else if (includeHelper) {
+      await Promise.all([query("lrclib", publicSearch, 4900), query("cn", helperSearch, 7600)]);
+    } else {
+      await query("lrclib", publicSearch, 4900);
     }
-  } else if (includeHelper) {
-    await Promise.all([query("lrclib", publicSearch, 4900), query("cn", helperSearch, 7600)]);
-  } else {
-    await query("lrclib", publicSearch, 4900);
   }
-  const best = chooseResult(results.choices, policy.mode, policy.priority);
+  async function queryUpstream() {
+    if (!upstreamSearch || parentSignal.aborted) return;
+    const signal = parentSignal;
+    try {
+      const result = await upstreamSearch(track, signal);
+      upstream = result.best;
+      results.reports["spicy-upstream"] = { state: result.state };
+    } catch (error) {
+      results.reports["spicy-upstream"] = { state: sourceState(error, signal) };
+    }
+  }
+  if (manual || policy.mode === "quality") {
+    await Promise.all([queryExternal(), queryUpstream()]);
+  } else if (policy.mode === "original") {
+    await queryUpstream();
+    if (!upstream && !parentSignal.aborted) await queryExternal();
+  } else {
+    await queryExternal();
+    if (!chooseResult(results.choices, policy.mode, policy.priority)) await queryUpstream();
+  }
+  const external = chooseResult(results.choices, policy.mode, policy.priority);
+  const best = upstream && (!external || policy.mode === "original"
+    || (policy.mode === "quality" && RANK[upstream.timing] >= RANK[external.timing])) ? upstream : external;
   const publicState = results.reports.lrclib?.state;
-  const states = Object.entries(results.reports).filter(([id]) => id !== "cn").map(([, value]) => value.state);
+  // A missing optional helper need not overshadow a public result. A helper
+  // that times out, is rate-limited, or sends invalid data is a failed lookup.
+  const states = Object.entries(results.reports)
+    .filter(([id, value]) => id !== "cn" || value.state !== "unavailable")
+    .map(([, value]) => value.state);
   const state = best ? "matched"
-    : ["review", "no-match", "timeout", "parse-error", "rate-limited", "unavailable"].find((entry) => states.includes(entry))
+    : ["queued", "review", "no-match", "timeout", "parse-error", "rate-limited", "unauthorized", "unavailable"].find((entry) => states.includes(entry))
       ?? publicState ?? "no-lyrics";
   return { ...results, best, state };
 }
 
-export async function loadRecording(track, signal, { online = true } = {}) {
+export async function loadRecording(track, signal, { online = true, upstreamSearch } = {}) {
   if (!track) return { state: "disabled", best: null };
   const policy = readPolicy();
   const pinned = getPin(track);
@@ -176,14 +247,29 @@ export async function loadRecording(track, signal, { online = true } = {}) {
   if (!lookupEnabled()) return { state: "disabled", best: null };
   const includeHelper = helperEnabled();
   const cached = read(entryKeys.cache, {})[track.uri];
-  if (cached?.until > Date.now() && validResult(cached.result)
+  const helperCoolingDown = HELPER_ENDPOINTS.every((endpoint) => Date.now() < (unavailableUntil.get(endpoint) ?? 0));
+  const canReuse = cached?.until > Date.now() && validResult(cached.result)
       && (cached.fingerprint === cacheKey(track, policy, includeHelper)
-        || (!includeHelper && cached.result.provider === "lrclib" && cached.fingerprint === cacheKey(track, policy)))) {
+        || (includeHelper && (helperCoolingDown || !online) && cached.fingerprint === cacheKey(track, policy, false))
+        || (!includeHelper && cached.result.provider === "lrclib" && cached.fingerprint === cacheKey(track, policy)));
+  if (canReuse && (!online || !upstreamSearch)) {
     return { state: "cached", best: cached.result };
   }
   if (!online) return { state: "offline", best: null };
   $lookup.set({ uri: track.uri, state: "searching" });
-  const outcome = await findLyrics(track, signal, { policy, includeHelper });
-  if (!signal.aborted && outcome.best) cachePut(track, policy, outcome.best, includeHelper);
+  const cachedFallback = canReuse ? cached.result : undefined;
+  const outcome = await findLyrics(track, signal, { policy, includeHelper, upstreamSearch, cachedFallback });
+  if (!signal.aborted && validResult(outcome.best) && outcome.best !== cachedFallback) {
+    const helperParticipated = includeHelper && !outcome.reports.cn;
+    cachePut(track, policy, outcome.best, helperParticipated);
+  }
   return outcome;
+}
+
+export function retainDuringLookupFailure(displayed, outcome) {
+  if (!displayed || outcome.pinned || (outcome.best && RANK[outcome.best.timing] >= RANK[displayed.timing])) return false;
+  const transient = ["offline", "timeout", "rate-limited", "unavailable", "unauthorized", "parse-error"];
+  return transient.includes(outcome.state)
+    || Object.entries(outcome.reports ?? {}).some(([provider, { state }]) =>
+      transient.includes(state) && !(provider === "cn" && state === "unavailable"));
 }

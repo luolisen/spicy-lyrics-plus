@@ -6,7 +6,10 @@ import { build } from "esbuild";
 import { openDB } from "idb";
 import "fake-indexeddb/auto";
 import { toTtml } from "./src/core.mjs";
-import { findLyrics, loadRecording, migrateCompanion, readPolicy, savePin } from "./engine/src/plus/lyrics.mjs";
+import { findLyrics, loadRecording, migrateCompanion, readPolicy, retainDuringLookupFailure, savePin, savePolicy, setNativeUpstreamEnabled, nativeUpstreamEnabled,
+  setHelperEnabled } from "./engine/src/plus/lyrics.mjs";
+
+import { HELPER_URL, LEGACY_HELPER_URL } from "./src/helper-contract.mjs";
 
 const track = { uri: "spotify:track:0123456789012345678901", title: "Evening fixture", artists: ["Made-up artist"], durationMs: 120000,
   album: "", aliases: { title: "", artists: [] } };
@@ -40,6 +43,17 @@ test("only the authorized public lookup is needed when the optional helper is ab
   assert.equal(result.reports.cn.state, "unavailable");
 });
 
+test("an optional helper timeout remains visible when the public source has no lyrics", async () => {
+  const result = await findLyrics(track, signal(), {
+    policy: plan("quality"),
+    publicSearch: async () => ({ choices: [], reports: { lrclib: { state: "no-lyrics" } } }),
+    helperSearch: async () => { throw new DOMException("Test timeout", "TimeoutError"); },
+  });
+  assert.equal(result.best, null);
+  assert.equal(result.state, "timeout");
+  assert.equal(result.reports.cn.state, "timeout");
+});
+
 test("original first avoids helper requests on a verified default-source hit", async () => {
   let helperCalls = 0;
   const result = await findLyrics(track, signal(), {
@@ -55,6 +69,56 @@ test("quality prefers timing while third-party priority can prefer a verified li
   const helperSearch = lookup(sample("Line", "netease"));
   assert.equal((await findLyrics(track, signal(), { policy: plan("quality"), publicSearch, helperSearch })).best.provider, "lrclib");
   assert.equal((await findLyrics(track, signal(), { policy: plan("third-party"), publicSearch, helperSearch })).best.provider, "netease");
+});
+
+test("the three policies place exact upstream lyrics ahead on equal quality and preserve third-party upgrades", async () => {
+  const direct = { provider: "spicy-upstream", timing: "Line", lyrics: { Type: "Line" } };
+  let directCalls = 0, publicCalls = 0;
+  const upstreamSearch = async () => { directCalls++; return { state: "matched", best: direct }; };
+  const publicSearch = () => { publicCalls++; return lookup(sample("Line", "lrclib"))(); };
+  const base = { upstreamSearch, publicSearch, includeHelper: false };
+  assert.equal((await findLyrics(track, signal(), { ...base, policy: plan("original") })).best, direct);
+  assert.equal(publicCalls, 0);
+  assert.equal((await findLyrics(track, signal(), { ...base, policy: plan("quality") })).best, direct);
+  assert.equal((await findLyrics(track, signal(), { ...base, policy: plan("quality"),
+    publicSearch: lookup(sample("Word", "qqmusic")) })).best.provider, "qqmusic");
+  assert.equal((await findLyrics(track, signal(), { ...base, policy: plan("third-party") })).best.provider, "lrclib");
+  assert.equal(directCalls, 3);
+  const fallback = await findLyrics(track, signal(), { ...base, policy: plan("original"),
+    upstreamSearch: async () => ({ state: "unauthorized" }) });
+  assert.equal(fallback.best.provider, "lrclib");
+  assert.equal(fallback.reports["spicy-upstream"].state, "unauthorized");
+  assert.equal(savePin(track, direct), false);
+});
+
+test("refreshes retain visible lyrics on a failed source without blocking equal quality or a manual pick", () => {
+  const previous = { provider: "spicy-upstream", timing: "Word" };
+  const line = sample("Line", "lrclib");
+  const reports = { "spicy-upstream": { state: "timeout" } };
+  assert.equal(retainDuringLookupFailure(previous, { state: "matched", best: line, reports }), true);
+  assert.equal(retainDuringLookupFailure(previous, { state: "offline" }), true);
+  assert.equal(retainDuringLookupFailure(previous, { state: "matched", best: sample("Word", "qqmusic"), reports }), false);
+  assert.equal(retainDuringLookupFailure(previous, { state: "matched", best: line, reports, pinned: true }), false);
+  assert.equal(retainDuringLookupFailure(previous, { state: "no-lyrics", reports: { cn: { state: "unavailable" } } }), false);
+});
+
+test("upstream opt-in persists and native payloads do not enter the external TTML cache", async (t) => {
+  const storage = mapStorage();
+  Object.defineProperty(globalThis, "localStorage", { value: storage, configurable: true });
+  t.after(() => { delete globalThis.localStorage; });
+  assert.equal(nativeUpstreamEnabled(), false);
+  assert.equal(setNativeUpstreamEnabled(true), true);
+  assert.equal(nativeUpstreamEnabled(), true);
+  assert.equal(savePolicy("original", plan("original").priority), true);
+  const upstream = { provider: "spicy-upstream", timing: "Line", lyrics: { Type: "Line" } };
+  const outcome = await loadRecording(track, signal(), {
+    upstreamSearch: async (recording) => {
+      assert.equal(recording.uri, track.uri);
+      return { best: upstream, state: "matched" };
+    },
+  });
+  assert.equal(outcome.best, upstream);
+  assert.equal(storage.getItem("spicy-lyrics-plus:standalone:cache"), null);
 });
 
 test("legacy preferences and verified cache entries copy without overwriting or deleting", () => {
@@ -127,10 +191,11 @@ test("the Marketplace entry is the self-contained standalone release bundle", as
   const manifest = JSON.parse(await readFile("manifest.json", "utf8"));
   const code = await readFile(manifest.main, "utf8");
   await Promise.all([readFile(manifest.preview), readFile(manifest.readme)]);
-  for (const token of ["spicy-lyrics-plus:standalone", "PlusDockHeart", "spicylyricsplus", "slp-tools"]) {
+  for (const token of ["spicy-lyrics-plus:standalone", "PlusDockHeart", "spicylyricsplus", "slp-tools",
+    "SpicyLyrics-WebAuth", "SpicyLyricsPlus_LyricsStore_g1"]) {
     assert.ok(code.includes(token), token);
   }
-  for (const token of ["SpicyLyrics-WebAuth", "api.spicylyrics.org", "window.SpicyLyrics", "pkgs.spikerko.org"]) {
+  for (const token of ["/v1/lyrics/", "grabPluginFile", "window.SpicyLyrics", "pkgs.spikerko.org"]) {
     assert.equal(code.includes(token), false, token);
   }
 });
@@ -162,4 +227,78 @@ test("an offline manual pick stays available when online lookup is disabled", as
   const result = await loadRecording(track, signal(), { online: false });
   assert.equal(result.pinned, true);
   assert.deepEqual(result.best, pinned);
+});
+
+test("automatic helper lookup reuses the legacy port after the current port fails to connect", async (t) => {
+  const storage = mapStorage();
+  Object.defineProperty(globalThis, "localStorage", { value: storage, configurable: true });
+  t.after(() => { setHelperEnabled(true); delete globalThis.localStorage; });
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const endpoint = url.origin + url.pathname;
+    calls.push(endpoint);
+    if (endpoint === HELPER_URL) throw new TypeError("Connection refused");
+    assert.equal(endpoint, LEGACY_HELPER_URL);
+    return Response.json({ reports: { qqmusic: { state: "matched" } }, choices: [sample("Word", "qqmusic")] });
+  });
+  const publicSearch = lookup(sample("Line", "lrclib"));
+  const result = await findLyrics(track, signal(), { policy: plan("quality"), publicSearch });
+  assert.equal(result.best.provider, "qqmusic");
+  assert.deepEqual(calls, [HELPER_URL, LEGACY_HELPER_URL]);
+  await findLyrics(track, signal(), { policy: plan("quality"), publicSearch });
+  assert.deepEqual(calls, [HELPER_URL, LEGACY_HELPER_URL, LEGACY_HELPER_URL]);
+});
+
+test("a legacy helper review becomes automatic only for the verified timed DJ recording", async (t) => {
+  const storage = mapStorage();
+  Object.defineProperty(globalThis, "localStorage", { value: storage, configurable: true });
+  t.after(() => { setHelperEnabled(true); delete globalThis.localStorage; });
+  const recording = { ...track, title: "晚风 - DJ0.8x-emo版", artists: ["歌手", "DJ小明"],
+    album: "晚风 (DJ小明版)" };
+  const candidate = { ...recording, id: "1", title: "晚风 (DJ0.8x-emo版)", artists: ["歌手"], auto: false, review: true };
+  const wrongDuration = { ...candidate, id: "2", durationMs: recording.durationMs + 2000 };
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const endpoint = url.origin + url.pathname;
+    if (endpoint === HELPER_URL) throw new TypeError("Connection refused");
+    assert.equal(endpoint, LEGACY_HELPER_URL);
+    assert.equal(url.searchParams.get("review"), "1");
+    return Response.json({ reports: { qqmusic: { state: "review", candidates: [candidate, wrongDuration] } }, choices: [
+      { ...sample("Word", "qqmusic"), match: wrongDuration },
+      { ...sample("None", "qqmusic"), match: candidate },
+      { ...sample("Word", "qqmusic"), match: candidate },
+    ] });
+  });
+  const result = await findLyrics(recording, signal(), { policy: plan("quality"), publicSearch: lookup(sample("Line", "lrclib")) });
+  assert.equal(result.state, "matched");
+  assert.equal(result.best.provider, "qqmusic");
+  assert.deepEqual(result.choices.filter(({ provider }) => provider === "qqmusic").map(({ match }) => match.auto), [false, false, true]);
+  assert.deepEqual(result.reports.qqmusic.candidates.map(({ auto }) => auto), [true, false]);
+});
+
+test("a reachable current helper wins and a server error does not duplicate the request", async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const endpoint = url.origin + url.pathname;
+    calls.push(endpoint);
+    return new Response(null, { status: 429 });
+  });
+  const result = await findLyrics(track, signal(), { policy: plan("quality"), publicSearch: lookup(sample("Line", "lrclib")) });
+  assert.equal(result.best.provider, "lrclib");
+  assert.equal(result.reports.cn.state, "rate-limited");
+  assert.deepEqual(calls, [HELPER_URL]);
+});
+
+test("explicitly disabling the local helper always keeps lookups on LRCLIB", async (t) => {
+  const storage = mapStorage();
+  Object.defineProperty(globalThis, "localStorage", { value: storage, configurable: true });
+  t.after(() => { delete globalThis.localStorage; });
+  assert.equal(setHelperEnabled(false), true);
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    calls.push(url.hostname);
+    return Response.json([]);
+  });
+  assert.equal((await loadRecording(track, signal())).state, "no-lyrics");
+  assert.ok(calls.length > 0);
+  assert.ok(calls.every((host) => host === "lrclib.net"));
 });

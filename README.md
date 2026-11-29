@@ -6,7 +6,7 @@
   <p>
     <a href="CHANGELOG.md"><img alt="Version 0.5.0" src="https://img.shields.io/badge/Version-0.5.0-835bd4?style=flat-square&amp;labelColor=29233b"></a>
     <a href="docs/COMPATIBILITY.md"><img alt="Renderer baseline 6.5.10" src="https://img.shields.io/badge/Spicy%20Lyrics-6.5.10-835bd4?style=flat-square&amp;labelColor=29233b"></a>
-    <a href="docs/STABILITY.zh-CN.md"><img alt="Local build" src="https://img.shields.io/badge/Status-local%20build-835bd4?style=flat-square&amp;labelColor=29233b"></a>
+    <a href="LICENSE-SCOPE.md"><img alt="AGPL-3.0-only" src="https://img.shields.io/badge/License-AGPL--3.0--only-835bd4?style=flat-square&amp;labelColor=29233b"></a>
   </p>
   <p><a href="#install">Install</a> · <a href="docs/RELEASE.md#download">Download</a> · <a href="#the-lyrics-experience">The lyrics experience</a> · <a href="#everyday-controls">Everyday controls</a> · <a href="docs/INSTALL.md">Documentation</a></p>
 </div>
@@ -14,6 +14,8 @@
 **Spicy Lyrics Plus is a standalone lyrics extension for Spotify Desktop.** Follow animated word-by-word lyrics in a regular, cinema, fullscreen, compact, or separate lyrics window. Settings, dynamic backgrounds, provider selection, diagnostics and TTML imports all live in the same extension.
 
 This is an unofficial derivative of [Spicy Lyrics 6.5.10](https://github.com/Spikerko/spicy-lyrics/tree/6.5.10), with the Spring and Bloom renderer source bundled locally. Install Plus alongside Spotify Desktop and Spicetify.
+
+<p align="center"><img src="assets/media/standalone-settings.png" width="860" alt="Standalone settings running inside Spotify Desktop"></p>
 
 ## The lyrics experience
 
@@ -34,18 +36,20 @@ LRCLIB is the default online provider. Imported TTML and manual picks take prior
 | Strategy | When Plus looks for an alternative |
 | --- | --- |
 | **Quality first** (default) | Fills missing lyrics and can upgrade accurate plain text to line or word timing, or line timing to word timing. |
-| **Default source first** | Tries the default source (LRCLIB) first and uses enabled helper providers when no verified match is found. |
+| **Upstream first** | Tries the enabled Spicy Lyrics service first, then LRCLIB and the enabled helper providers. |
 | **External providers first** | Uses your provider order for eligible results, while preserving manual lyrics and recording checks. |
 
-LRCLIB runs directly from the extension. The optional local helper adds NetEase Cloud Music, KuGou and QQ Music. Check the [provider details](docs/PROVIDERS.md) for supported formats and limitations.
+LRCLIB runs directly from the extension. The optional local helper adds NetEase Cloud Music, KuGou and QQ Music. The separate [Spicy Lyrics upstream option](docs/LYRICS-PIPELINE.md) uses the original 6.5.10 query from the desktop renderer. [Provider details](docs/PROVIDERS.md)
 
 ## Install
 
-1. Install **Spotify Desktop** and [Spicetify](https://spicetify.app/docs/getting-started).
-2. Extract the [0.5.0 local build](docs/RELEASE.md#download) and run `./manage.sh install` on macOS. When upgrading from the original or the 0.4.x companion, run `./manage.sh install --replace-existing`.
-3. Quit Spotify, reopen it and use the Plus lyrics button. The profile menu opens settings. LRCLIB works by default. You can install and enable the [optional local helper](docs/HELPER.md) for the three additional providers.
+Install [Spicetify and Marketplace](https://spicetify.app/docs/getting-started) for Spotify Desktop.
 
-The [installation guide](docs/INSTALL.md) covers Windows and Linux, source builds, upgrades and rollback. [Uninstall](docs/UNINSTALL.md)
+- **Marketplace** — Open **Extensions**, search **Spicy Lyrics Plus**, click **Install**, and choose **Reload now**. Allow time for GitHub indexing after the listing goes live.
+- **GitHub Releases** — Download the full archive from [Releases](https://github.com/luolisen/spicy-lyrics-plus/releases). On macOS, extract it and run `./manage.sh install`. [Manual setup, upgrades and rollback](docs/INSTALL.md) · [Uninstall](docs/UNINSTALL.md)
+- **Switching from an earlier installation** — Remove the original Spicy Lyrics and the 0.4.x companion from their installation channels. Use one Plus installation channel at a time. [Migration](docs/MIGRATION-0.5.0.md)
+
+LRCLIB is available on first launch. To use the original upstream lookup, enable **Spicy Lyrics upstream** in **Lyrics diagnostics and corrections** and restart. NetEase, KuGou and QQ Music use the optional [local helper](docs/HELPER.md), with status and setup help in the same settings panel.
 
 ## Everyday controls
 
@@ -60,6 +64,6 @@ A missing lyric and a network error show different statuses in diagnostics. For 
 
 ## Compatibility, data and support
 
-- The **0.5.0 development build** is prepared for local testing. See [validation results](docs/STANDALONE-TESTS.md), [compatibility](docs/COMPATIBILITY.md) and [migration and rollback](docs/MIGRATION-0.5.0.md).
-- Lyrics lookup sends recording metadata to the selected providers. The optional helper listens on `127.0.0.1:17847`, Spotify credentials stay in the client, and fallback lyrics are cached locally. [Provider audit](docs/RELEASE-AUDIT.md) · [Security](SECURITY.md)
+- Tested on **macOS ARM64** with Spotify **1.3.9.2055** and Spicetify **2.46.7**. Windows, Linux and Intel macOS have installation instructions and await desktop validation. See [validation results](docs/STANDALONE-TESTS.md), [compatibility](docs/COMPATIBILITY.md) and [migration and rollback](docs/MIGRATION-0.5.0.md).
+- With the upstream option enabled, Plus sends the current Spotify access token and track ID to `https://api.spicylyrics.org/query` for the original lookup. LRCLIB and the optional localhost helper receive recording metadata. Lyrics and preferences are cached locally. [Provider audit](docs/RELEASE-AUDIT.md) · [Security](SECURITY.md)
 - Report a Plus issue through [GitHub Issues](https://github.com/luolisen/spicy-lyrics-plus/issues). Use the [Spicy Lyrics guides](https://guides.spicylyrics.org/s/guides) for the original renderer, interface and TTML format. [Changelog](CHANGELOG.md) · [AGPL-3.0-only](LICENSE-SCOPE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

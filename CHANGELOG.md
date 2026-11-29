@@ -4,8 +4,12 @@
 
 - Bundled the pinned Spicy Lyrics 6.5.10 engine with local Spring and Bloom rendering, settings, TTML Manager, playback controls and the popup.
 - Integrated provider selection, diagnostics, the ten language catalogs and the Dock heart directly into the engine.
-- Added separate settings, lyrics storage, migration, rollback and an optional loopback helper on port 17847.
-- Removed original service authentication and the remote loader. Prepared local packages and Marketplace metadata.
+- Added separate settings, lyrics storage, migration, rollback and an optional loopback helper on port 17847. Plus automatically uses a compatible running helper, including a previous 0.4.x helper on port 17846.
+- Match DJ releases when both catalogs identify the same named edition and release, the duration agrees within one second, and the release explicitly credits the DJ omitted from the lyric provider’s performer list.
+- Allow plain lyrics when the edition, artists, release and duration verify the recording. Continue searching for timed lyrics and preserve helper timeout and response errors in diagnostics.
+- Restore the Spicy Lyrics 6.5.10 query, session and packed-response path in the standalone renderer as an opt-in source. Compare its timing with verified third-party results and show the selected lyrics and provider credits in both Plus views.
+- Bundle the renderer and upstream client code locally. Prepare local packages and Marketplace metadata.
+- Use the Plus waveform mark in Settings, add local-helper status and a setup link, and ship the same prebuilt module through Marketplace and manual downloads.
 
 ## 0.4.1-rc.1
 

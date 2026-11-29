@@ -13,18 +13,30 @@ import { SetShownNotice, SyncNoLyricsLayout } from "./LyricsNotice.ts";
 import { HideLyricsSkeleton, IsLyricsSkeletonEnabled, ShowLyricsSkeleton } from "./LyricsSkeleton.ts";
 import { onExperimentChange } from "../experiments.ts";
 import { getRemoteConfig } from "../remoteConfig.ts";
-import { $lookup, currentTrack, loadRecording, getOffset, clearCache } from "../../plus/lyrics.mjs";
+import { $lookup, currentTrack, loadRecording, getOffset, clearCache, retainDuringLookupFailure } from "../../plus/lyrics.mjs";
 import { shiftTtml } from "../../../../src/core.mjs";
+import { NativeLyricsStore, nativeUpstreamSearch } from "./UpstreamLyrics.ts";
+import { forUpstreamRenderer } from "../../../../src/spicy-upstream.mjs";
 import { ClearPinnedCredits } from "./Applyer/Credits/PinnedCredits.ts";
 
 const lyricsLogger = new Logger("Lyrics Pipeline");
 const lyricsCacheLogger = new Logger("Lyrics Cache");
 
-// A getter, because the expiry is computed on every write: a pushed TTL applies
-// to entries cached from then on, while existing ones keep the one they got.
+export async function clearRecordingCaches(uri: string): Promise<boolean> {
+  try {
+    await NativeLyricsStore.RemoveItem(uri.split(":")[2]);
+    return clearCache(uri);
+  } catch {
+    return false;
+  }
+}
+
 export const LyricsStore = {
-  RemoveItem: (id: string) => clearCache(`spotify:track:${id}`),
-  Destroy: () => clearCache(),
+  RemoveItem: (id: string) => clearRecordingCaches(`spotify:track:${id}`),
+  Destroy: async () => {
+    await NativeLyricsStore.Destroy();
+    return clearCache();
+  },
 };
 
 function setRomanizationClass(hasTransliterations: boolean | undefined): void {
@@ -186,7 +198,7 @@ function backOffIfSwitchingFast(): Promise<boolean> {
   });
 }
 
-export default async function fetchLyrics(uri: string): Promise<FetchLyricsResult> {
+export default async function fetchLyrics(uri: string, refreshVisible = false): Promise<FetchLyricsResult> {
   if (inFlightUri === uri) {
     lyricsLogger.debug("Fetch already in flight for this track, skipping", uri);
     return null;
@@ -204,7 +216,7 @@ export default async function fetchLyrics(uri: string): Promise<FetchLyricsResul
   $currentlyFetching.set(true);
 
   try {
-    const result = await runFetchLyrics(uri, controller.signal);
+    const result = await runFetchLyrics(uri, controller.signal, refreshVisible);
     // Stamp the result with the uri it was requested for, so a late arrival can
     // be told apart from a result for the track that's playing now.
     return !controller.signal.aborted && result ? [result[0], result[1], uri] : null;
@@ -225,7 +237,7 @@ export function cancelLyricsFetch() {
   $currentlyFetching.set(false);
 }
 
-async function runFetchLyrics(uri: string, signal: AbortSignal): Promise<[object | string, number] | null> {
+async function runFetchLyrics(uri: string, signal: AbortSignal, refreshVisible = false): Promise<[object | string, number] | null> {
   lyricsLogger.debug("Fetch requested", uri);
   if (lastFailure?.uri === uri) lastFailure = null;
   //if (!PageContainer) return;
@@ -274,9 +286,11 @@ async function runFetchLyrics(uri: string, signal: AbortSignal): Promise<[object
   }
 
 
-  if (IsLyricsSkeletonEnabled()) ShowLyricsSkeleton();
+  const previousLookup = $lookup.get();
+  const displayed = refreshVisible && previousLookup?.uri === uri ? previousLookup.best : null;
+  if (!displayed && IsLyricsSkeletonEnabled()) ShowLyricsSkeleton();
 
-  if (LyricsContent) {
+  if (!displayed && LyricsContent) {
     LyricsContent.classList.add("HiddenTransitioned");
   }
 
@@ -285,7 +299,7 @@ async function runFetchLyrics(uri: string, signal: AbortSignal): Promise<[object
   const savedLyricsData = $currentLyricsData.get();
 
   // Dev builds always refetch, except for an upload that nothing could refetch.
-  if (savedLyricsData && (!isDev || HoldsTemporaryUpload(uri))) {
+  if (savedLyricsData && ((!refreshVisible && !isDev) || HoldsTemporaryUpload(uri))) {
     try {
       if (savedLyricsData.startsWith("NO_LYRICS:")) {
         // Sentinel format is `NO_LYRICS:<uri>`. The uri itself contains colons,
@@ -355,14 +369,14 @@ async function runFetchLyrics(uri: string, signal: AbortSignal): Promise<[object
 
   if (isStaleFetch(uri) || signal.aborted) return null;
   if (navigator.onLine) {
-    ShowLoaderContainer(uri);
+    if (!displayed) ShowLoaderContainer(uri);
     if (!(await backOffIfSwitchingFast()) || isStaleFetch(uri) || signal.aborted) return null;
   }
 
   const track = currentTrack(Spicetify.Player);
   if (!track || track.uri !== uri) return ["unknown-track", 400];
   try {
-    const state = await loadRecording(track, signal, { online: navigator.onLine });
+    const state = await loadRecording(track, signal, { online: navigator.onLine, upstreamSearch: nativeUpstreamSearch });
     if (signal.aborted || isStaleFetch(uri)) return null;
 
     // An import committed while lookup was in flight wins over an online result.
@@ -373,21 +387,34 @@ async function runFetchLyrics(uri: string, signal: AbortSignal): Promise<[object
       lyrics = { ...imported, uri };
       $lookup.set({ uri, state: "manual-local", source: "ldb" });
     } else {
+      if (retainDuringLookupFailure(displayed, state)) {
+        $lookup.set({ uri, ...state, best: displayed });
+        return null;
+      }
       $lookup.set({ uri, ...state });
       const result = state.best;
       if (!result) {
         hideLoaderFor(uri);
         noteFailure(uri, "provider", state.state);
+        if (state.state === "queued") {
+          LyricsQueueRetry.HandleQueued(uri);
+          return ["lyrics-queued", 503];
+        }
         if (state.state === "offline") return ["offline", 400];
         if (state.state === "rate-limited") return ["rate-limited", 429];
-        if (["unavailable", "timeout"].includes(state.state)) return ["service-unavailable", 0];
+        if (["unavailable", "timeout", "unauthorized"].includes(state.state)) return ["service-unavailable", 0];
         if (state.state === "parse-error") return ["unknown-error", 0];
         return ["lyrics-not-found", 404];
       }
-      const raw = shiftTtml(result.ttml, track.durationMs, getOffset(uri));
-      const parsed = ParseTTML(raw);
-      if (!parsed) return ["unknown-error", 0];
-      lyrics = { ...parsed, uri, source: result.provider };
+      const offset = getOffset(uri);
+      if (result.provider === "spicy-upstream") {
+        lyrics = forUpstreamRenderer(result, uri, track.durationMs, offset);
+      } else {
+        const raw = shiftTtml(result.ttml, track.durationMs, offset);
+        const parsed = ParseTTML(raw);
+        if (!parsed) return ["unknown-error", 0];
+        lyrics = { ...parsed, uri, source: result.provider };
+      }
     }
 
     await ProcessLyrics(lyrics);

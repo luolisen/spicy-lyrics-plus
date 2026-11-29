@@ -73,6 +73,8 @@ import { registerSettingsMenu } from "./utils/settings.ts";
 import Logger from "./utils/Logger.ts";
 import Whentil from "./modules/Whentil.ts";
 import { getRemoteConfig } from "./utils/remoteConfig.ts";
+import { nativeUpstreamSearch } from "./utils/Lyrics/UpstreamLyrics.ts";
+import { initSession } from "./utils/SessionManager/index.ts";
 
 export default async function main() {
   const appLogger = new Logger("App");
@@ -80,6 +82,7 @@ export default async function main() {
   const playbackLogger = new Logger("Playback");
 
   await Platform.OnSpotifyReady;
+  if (nativeUpstreamSearch) void initSession();
   window.addEventListener("languagechange", i18n.refresh);
   i18n.subscribe(() => {
     if (PageView.IsOpened) PageView.AppendViewControls(true);

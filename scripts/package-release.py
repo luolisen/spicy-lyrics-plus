@@ -5,6 +5,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import shutil
 from pathlib import Path
 import tarfile
 import tempfile
@@ -24,6 +25,7 @@ MAIN = HELPER | {
 TREES = {
     ".github/ISSUE_TEMPLATE": {".yml"},
     "assets/brand": {".png", ".svg"},
+    "assets/media": {".png"},
     "docs": {".md"},
     "engine": {".ts", ".tsx", ".css", ".scss", ".json", ".mjs"},
     "scripts": {".mjs", ".py", ".sh"},
@@ -73,6 +75,10 @@ def package(kind, folder):
         temporary.replace(output)
     finally:
         temporary.unlink(missing_ok=True)
+    return output
+
+
+def checksum(output):
     with output.open("rb") as source:
         digest = hashlib.sha256()
         for chunk in iter(lambda: source.read(128 * 1024), b""):
@@ -84,7 +90,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist")
     folder = parser.parse_args().output_dir
-    checksums = "\n".join(package(kind, folder) for kind in ("standalone", "helper")) + "\n"
+    artifacts = [package(kind, folder) for kind in ("standalone", "helper")]
+    module = folder / "spicy-lyrics-plus.mjs"
+    shutil.copyfile(ROOT / "builds" / module.name, module)
+    artifacts.append(module)
+    checksums = "\n".join(map(checksum, artifacts)) + "\n"
     (folder / "SHA256SUMS").write_text(checksums, encoding="utf-8")
     print(checksums, end="")
 

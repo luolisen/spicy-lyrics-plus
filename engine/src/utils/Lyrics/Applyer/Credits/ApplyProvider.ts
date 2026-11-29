@@ -1,4 +1,4 @@
-import { tr } from "../../../../plus/i18n.ts";
+import { t, tr } from "../../../../plus/i18n.ts";
 import { CreditsRow } from "./CreditsRow.ts";
 
 export const ProviderMap = {
@@ -24,7 +24,7 @@ export function ApplyLyricsProvider(data: any, LyricsContainer: HTMLElement): vo
   const ProviderElement = document.createElement("div");
   ProviderElement.classList.add("LyricsProvider");
 
-  let providerLabel = "Unknown";
+  let providerLabel = t("source.unknown");
   if (typeof data.source === "string") {
     const source = data.source.toLowerCase();
     const match = Object.entries(ProviderMap).find(([key]) => source.includes(key));

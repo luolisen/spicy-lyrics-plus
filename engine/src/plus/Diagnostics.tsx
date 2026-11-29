@@ -1,21 +1,23 @@
 import React, { useEffect, useState } from "react";
 import { useStore } from "@nanostores/react";
 import { i18n, languages, t, useLocale } from "./i18n.ts";
-import { $lookup, clearCache, currentTrack, findLyrics, getOffset, helperEnabled, lookupEnabled,
-  readPolicy, saveAliases, saveOffset, savePin, savePolicy, setHelperEnabled, setLookupEnabled } from "./lyrics.mjs";
+import { $lookup, currentTrack, findLyrics, getOffset, helperEnabled, lookupEnabled,
+  readPolicy, saveAliases, saveOffset, savePin, savePolicy, setHelperEnabled, setLookupEnabled,
+  nativeUpstreamEnabled, setNativeUpstreamEnabled } from "./lyrics.mjs";
 import { Row, Select, Toggle } from "../components/ReactComponents/SettingsPanel/components.tsx";
 import PageView from "../components/Pages/PageView.ts";
-import fetchLyrics, { cancelLyricsFetch, HoldsTemporaryUpload } from "../utils/Lyrics/fetchLyrics.ts";
+import fetchLyrics, { cancelLyricsFetch, clearRecordingCaches, HoldsTemporaryUpload } from "../utils/Lyrics/fetchLyrics.ts";
+import { nativeUpstreamSearch } from "../utils/Lyrics/UpstreamLyrics.ts";
 import ApplyLyrics from "../utils/Lyrics/Global/Applyer.ts";
 import { $currentLyricsData } from "../utils/stores.ts";
 import { MODES } from "../../../src/core.mjs";
 import "./diagnostics.css";
 
-function updateLyrics(uri: string) {
+function updateLyrics(uri: string, refreshVisible = false) {
   if (!PageView.IsOpened || Spicetify.Player.data?.item?.uri !== uri || HoldsTemporaryUpload(uri)) return;
   cancelLyricsFetch();
-  $currentLyricsData.set("");
-  void fetchLyrics(uri).then(ApplyLyrics);
+  if (!refreshVisible) $currentLyricsData.set("");
+  void fetchLyrics(uri, refreshVisible).then(ApplyLyrics);
 }
 
 function useTrack() {
@@ -40,12 +42,12 @@ function TrackTools({ track, outcome }: { track: ReturnType<typeof currentTrack>
   const [artists, setArtists] = useState(track.artists.map((_, index) => track.aliases.artists[index] ?? ""));
   useEffect(() => () => controller?.abort(), [controller]);
 
-  function change(success: boolean) {
+  function change(success: boolean, refreshVisible = false) {
     if (!success) {
       Spicetify.showNotification(t("storageError"), true);
       return;
     }
-    updateLyrics(track.uri);
+    updateLyrics(track.uri, refreshVisible);
   }
 
   async function review() {
@@ -56,7 +58,9 @@ function TrackTools({ track, outcome }: { track: ReturnType<typeof currentTrack>
     try {
       const recording = currentTrack(Spicetify.Player);
       if (recording?.uri !== track.uri) return;
-      const found = await findLyrics(recording, next.signal, { manual: true, includeHelper: helperEnabled() });
+      const found = await findLyrics(recording, next.signal, {
+        manual: true, includeHelper: helperEnabled(), upstreamSearch: nativeUpstreamSearch,
+      });
       if (!next.signal.aborted) setResults(found);
     } finally {
       if (!next.signal.aborted) setBusy(false);
@@ -74,18 +78,21 @@ function TrackTools({ track, outcome }: { track: ReturnType<typeof currentTrack>
   return <div className="slp-tools">
     <p><strong>{track.title}</strong> · {track.artists.join(", ")}</p>
     {current ? <div>
-      <p>{t("currentWithScore", { source: providerLabel(current.provider), type: t("type." + current.timing), score: current.match?.score ?? 100 })}</p>
-      <p>{describeMatch(current.match)}</p>
+      {current.provider === "spicy-upstream"
+        ? <p>{t("current", { source: current.sourceLabel ?? t("source.unknown"), type: t("type." + current.timing) })}</p>
+        : <><p>{t("currentWithScore", { source: providerLabel(current.provider), type: t("type." + current.timing), score: current.match?.score ?? 100 })}</p>
+          <p>{describeMatch(current.match)}</p></>}
+      {outcome.state !== "matched" && outcome.state !== "cached" && <p>{stateLabel(outcome.state)}</p>}
       {!!current.credits?.length && <details><summary>{t("credits")}</summary><p>{current.credits.join(" · ")}</p></details>}
     </div> : outcome && <p>{stateLabel(outcome.state)}</p>}
     <div className="slp-tools-actions">
       <button type="button" disabled={busy} onClick={() => void review()}>{busy ? stateLabel("searching") : t("search")}</button>
-      <button type="button" onClick={() => change(clearCache(track.uri))}>{t("clear")}</button>
+      <button type="button" onClick={() => void clearRecordingCaches(track.uri).then((saved) => change(saved, true))}>{t("clear")}</button>
       <button type="button" onClick={() => change(savePin(track, null))}>{t("unpin")}</button>
     </div>
     <form className="slp-tools-actions" onSubmit={(event) => {
       event.preventDefault();
-      change(saveOffset(track.uri, Number(offset)));
+      change(saveOffset(track.uri, Number(offset)), true);
     }}>
       <label>{t("offset")}<input type="number" min={-10000} max={10000} required value={offset} onChange={(event) => setOffset(event.currentTarget.value)} /></label>
       <button type="submit">{t("applyOffset")}</button>
@@ -94,7 +101,7 @@ function TrackTools({ track, outcome }: { track: ReturnType<typeof currentTrack>
       <summary>{t("aliases")}</summary>
       <form className="slp-tools-aliases" onSubmit={(event) => {
         event.preventDefault();
-        change(saveAliases(track.uri, { title: title.trim(), artists: artists.map((name) => name.trim()) }));
+        change(saveAliases(track.uri, { title: title.trim(), artists: artists.map((name) => name.trim()) }), true);
       }}>
         <label>{t("aliasTitle")}<input maxLength={150} value={title} onChange={(event) => setTitle(event.currentTarget.value)} /></label>
         {track.artists.map((artist, index) => <label key={index}>
@@ -137,8 +144,14 @@ export default function Diagnostics() {
   const [policy, setPolicy] = useState(readPolicy);
   const [enabled, setEnabled] = useState(lookupEnabled);
   const [helper, setHelper] = useState(helperEnabled);
+  const [upstream, setUpstream] = useState(nativeUpstreamEnabled);
   const track = useTrack();
   const lookup = useStore($lookup);
+  const reports = lookup?.uri === track?.uri ? lookup?.reports : undefined;
+  const helperNote = !helper ? t("helperStatusDisabled")
+    : reports?.cn ? stateLabel(reports.cn.state)
+    : ["netease", "qqmusic", "kugou"].some((source) => reports?.[source])
+      ? t("helperStatusReady") : t("helperStatusWaiting");
   const update = () => { if (track) updateLyrics(track.uri); };
   const setStrategy = (mode: string, priority = policy.priority) => {
     if (!savePolicy(mode, priority)) return Spicetify.showNotification(t("storageError"), true);
@@ -153,11 +166,22 @@ export default function Diagnostics() {
         update();
       }} />
     </Row>
-    <Row label={t("localHelper")}>
+    <Row label={t("localHelper")} description={t("localHelperAuto")} note={helperNote}>
       <Toggle checked={helper} label={t("localHelper")} onChange={(value) => {
         if (!setHelperEnabled(value)) return Spicetify.showNotification(t("storageError"), true);
         setHelper(value);
         update();
+      }} />
+    </Row>
+    <p className="slp-tools">
+      <a href="https://github.com/luolisen/spicy-lyrics-plus/blob/main/docs/HELPER.md" target="_blank" rel="noopener noreferrer">
+        {t("helperGuide")}
+      </a>
+    </p>
+    <Row label={t("source.spicy-upstream")} description={t("upstreamRestart")}>
+      <Toggle checked={upstream} label={t("source.spicy-upstream")} onChange={(value) => {
+        if (!setNativeUpstreamEnabled(value)) return Spicetify.showNotification(t("storageError"), true);
+        setUpstream(value);
       }} />
     </Row>
     <Row label={t("strategy")}>

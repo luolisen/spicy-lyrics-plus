@@ -1,0 +1,15 @@
+# Marketplace listing and installation
+
+Use Spicetify Marketplace → **Extensions** → **Spicy Lyrics Plus** → **Install**, then choose **Reload now**. The shop can take time to index a newly listed repository. Manual releases are available through the project's GitHub Releases page.
+
+Choose one installation channel. If the original Spicy Lyrics or a manually installed Plus is already present, remove its registration from that installation channel and reload Spotify before installing from Marketplace. If the original or Plus 0.4.x companion is in Marketplace, remove its card under **Installed**. To revert, remove Plus from the same channel it was installed through, reload, then restore the previous registration if desired. [Migration and rollback](MIGRATION-0.5.0.md) · [Uninstall](UNINSTALL.md)
+
+The Marketplace install adds the extension. LRCLIB is enabled by default. The Spicy Lyrics upstream option in lyrics diagnostics is opt-in. It uses the current Spotify access token when enabled and takes effect after restarting. NetEase Cloud Music, QQ Music and KuGou use the optional Node.js helper. Consult the status and installation link in lyrics diagnostics. [Helper setup](HELPER.md)
+
+If Marketplace opens to an empty page, check the Marketplace installation and Spotify/Spicetify versions. You can also install from GitHub Releases. If an installed card is present but the lyrics button is missing, reload Spotify and check whether one of the earlier renderer registrations is still enabled. [Marketplace installation help](https://github.com/spicetify/marketplace/wiki/Installation) · [Manual installation](INSTALL.md)
+
+## Maintainer checks
+
+Marketplace discovers public repositories via the `spicetify-extensions` topic. It reads the root manifest from the default branch and resolves relative assets against the selected branch. GitHub raw module URLs are rewritten to jsDelivr; Marketplace v1.0.12 marks a GitHub-hosted `.mjs` entry as a module. Install and remove write the Marketplace catalog entry locally and prompt for reload. Installed-card update checks use the repository's `pushed_at`; startup requests the selected branch's build. The repository branch and Release module must match byte for byte at launch and follow the project's release process afterward. [Official publication guide](https://github.com/spicetify/marketplace/wiki/Publishing-to-Marketplace) · [Discovery](https://github.com/spicetify/marketplace/blob/v1.0.12/src/logic/FetchRemotes.ts) · [Loader](https://github.com/spicetify/marketplace/blob/v1.0.12/src/extensions/extension.tsx) · [Install, remove and update](https://github.com/spicetify/marketplace/blob/v1.0.12/src/components/Card/Card.tsx)
+
+After approval, publish the reviewed source, preview and bundled module on the default branch. Update the GitHub repository description to describe the standalone extension. Publish v0.5.0 and its checksums, then add the topic. Open a clean Marketplace session and validate public search and installation once GitHub and jsDelivr serve the release files. Preserve previous GitHub releases.

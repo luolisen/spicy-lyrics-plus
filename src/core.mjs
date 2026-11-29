@@ -139,6 +139,16 @@ function sameTitle(left, right, useRomanized = false) {
   return [...a].some((value) => b.has(value));
 }
 
+export function releaseMixerCredit(track, edition = splitTitle(track.title)) {
+  if (!edition.version || !/^d\.?j/i.test(edition.suffix)) return "";
+  const release = splitTitle(track.album);
+  if (release.version !== "mix" || !release.author || !/^d\.?j/i.test(release.suffix)
+      || artistKey(release.base) !== artistKey(edition.base)) return "";
+  const credit = artistKey(release.suffix.replace(/版本?$/u, ""));
+  const artists = artistList(track.artists);
+  return artists.length > 1 && artists.some((name) => artistAliases(name).has(credit)) ? credit : "";
+}
+
 export function classifyTrack(track, candidate) {
   const expected = splitTitle(track.title), found = splitTitle(candidate.title);
   const exactTitle = artistKey(expected.normalized) === artistKey(found.normalized) && !!expected.normalized;
@@ -155,16 +165,21 @@ export function classifyTrack(track, candidate) {
     && genericMix(expected) !== genericMix(found);
   const trackArtists = artistList(track.artists), foundArtists = artistList(candidate.artists);
   const explicitArtists = track.aliases?.artists ?? [];
+  const delta = Math.abs(track.durationMs - candidate.durationMs);
+  const album = !!artistKey(track.album) && artistKey(track.album) === artistKey(candidate.album);
   let artist = artistEvidence(trackArtists, foundArtists, explicitArtists);
-  // Some catalogs credit a named mixer in the edition suffix and omit that
-  // person from the performer list. Require the same explicit mixer on both.
-  if (artist === "partial" && sameAuthor && found.author && sameVersion) {
-    const performers = trackArtists.filter((name) => !artistAliases(name).has(found.author));
+  if (artist === "partial" && sameAuthor && sameVersion) {
+    let performers = trackArtists.filter((name) => !artistAliases(name).has(found.author));
+    // Some catalogs list the vocalist only and credit the DJ in the release
+    // title. Require the same named release, exact edition, and tight timing.
+    if (performers.length === trackArtists.length && album && exactTitle && delta <= 1000) {
+      const credit = releaseMixerCredit(track, expected);
+      if (credit) performers = trackArtists.filter((name) => !artistAliases(name).has(credit));
+    }
     if (performers.length === trackArtists.length - 1 && ["exact", "alias"].includes(artistEvidence(performers, foundArtists))) artist = "alias";
   }
   const transliteratedArtist = (artist === "partial" || artist === "none")
     && artistEvidence(trackArtists, foundArtists, explicitArtists, true) === "alias";
-  const delta = Math.abs(track.durationMs - candidate.durationMs);
   const reasons = [];
   if (!sameBase && !transliteratedTitle) reasons.push("title-mismatch");
   if (!sameVersion || (expected.author && found.author && !sameAuthor)) reasons.push("version-mismatch");
@@ -181,7 +196,6 @@ export function classifyTrack(track, candidate) {
     && (sameAuthor || (uncertainRemixer && artist === "exact" && delta <= 1500))
     && (artist !== "none" || transliteratedArtist) && Number.isFinite(delta)
     && delta <= (transliteratedTitle || transliteratedArtist ? 2200 : 5000);
-  const album = !!artistKey(track.album) && artistKey(track.album) === artistKey(candidate.album);
   const score = Math.max(0, (exactTitle ? 34 : sameBase ? 28 : transliteratedTitle ? 17 : 0) + (sameVersion && sameAuthor ? 24 : 0)
     + (transliteratedArtist ? 15 : ({ exact: 27, alias: 24, partial: 13, none: 0 })[artist])
     + (Number.isFinite(delta) ? Math.max(0, 15 - Math.round(delta / 300)) : 0) + (album ? 3 : 0));
@@ -423,6 +437,8 @@ export async function searchProvider(provider, track, signal, { catalog, read, m
   const choices = [];
   let failure;
   let hasMatch = false;
+  const edition = splitTitle(track.title);
+  const exactAlbum = artistKey(track.album);
   const rounds = searchRounds(track);
   const searches = new Set(), checked = new Set();
   for (const [index, query] of rounds.entries()) {
@@ -466,7 +482,10 @@ export async function searchProvider(provider, track, signal, { catalog, read, m
         const converted = await read(song, signal);
         if (report) report.lyrics = converted?.timing ?? "no-lyrics";
         if (!converted) continue;
-        if (converted.timing === "None" && splitTitle(track.title).version && !manual) {
+        const exactTextEdition = match.auto && match.delta <= 1000 && exactAlbum
+          && exactAlbum === artistKey(song.album)
+          && artistKey(edition.normalized) === artistKey(splitTitle(song.title).normalized);
+        if (converted.timing === "None" && edition.version && !manual && !exactTextEdition) {
           if (report) report.lyrics = "untimed-version";
           continue;
         }
@@ -477,12 +496,13 @@ export async function searchProvider(provider, track, signal, { catalog, read, m
         if (report) report.lyrics = failure;
       }
     }
-    if (choices.some((entry) => entry.match.auto) && !manual) break;
+    if (!manual && choices.some((entry) => entry.match.auto && entry.timing !== "None")) break;
     if (manual && choices.length >= 3) break;
   }
   const automatic = choices.some((entry) => entry.match.auto);
   const state = automatic ? "matched" : choices.length ? "review" : signal.aborted ? "timeout"
     : failure ?? (hasMatch ? "no-lyrics" : candidates.size ? "no-match" : "no-lyrics");
+  if (!manual) choices.sort((a, b) => RANK[b.timing] - RANK[a.timing] || b.match.score - a.match.score);
   return { state, attempts, candidates: [...candidates.values()].slice(0, 18), choices: choices.slice(0, 4) };
 }
 
