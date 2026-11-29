@@ -698,7 +698,9 @@ async function fetchSpotifyPalette(coverUri: string): Promise<Palette | null> {
 }
 
 /** For covers Spotify can't analyze (local files): the cover's average color, darkened. */
-async function averagePalette(track: TrackSnapshot): Promise<Palette | null> {
+type PaletteCover = Pick<TrackSnapshot, "coverUri" | "isLocalCover">;
+
+async function averagePalette(track: PaletteCover): Promise<Palette | null> {
   const blob = track.isLocalCover
     ? await rasterizeLocalCover(track.coverUri)
     : await fetchCoverBlob(toImageUrl(track.coverUri));
@@ -727,7 +729,7 @@ async function averagePalette(track: TrackSnapshot): Promise<Palette | null> {
   }
 }
 
-async function getPalette(track: TrackSnapshot): Promise<Palette | null> {
+async function getPalette(track: PaletteCover): Promise<Palette | null> {
   const cached = paletteCache.get(track.coverUri);
   if (cached) return cached;
   const palette =
@@ -736,6 +738,14 @@ async function getPalette(track: TrackSnapshot): Promise<Palette | null> {
   if (paletteCache.size >= PALETTE_CACHE_SIZE) paletteCache.delete(paletteCache.keys().next().value!);
   paletteCache.set(track.coverUri, palette);
   return palette;
+}
+
+/** Single palette sample for surfaces that follow the cover without rendering a background. */
+export async function getCurrentCoverPalette(): Promise<Palette | null> {
+  if (SpotifyPlayer.GetContentType() !== "track" || !SpotifyPlayer.GetUri()) return null;
+  const coverUri = SpotifyPlayer.GetCover("large");
+  if (!coverUri || coverUri === COVER_PLACEHOLDER_URL) return null;
+  return getPalette({ coverUri, isLocalCover: coverUri.startsWith("spotify:local") });
 }
 
 function setPalette(layer: HTMLElement, palette: Palette) {

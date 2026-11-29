@@ -1,0 +1,236 @@
+sl-generic-modal.SpicyLyricsModal .sl-modal-overlay.sl-modal-overlay-animated:has(> .slmodal-upstreamConsent) {
+  z-index: 999 !important;
+}
+
+sl-generic-modal.SpicyLyricsModal .sl-modal.slmodal-upstreamConsent {
+  --slp-consent-accent: var(--slp-consent-cover-accent, oklch(0.49 0.16 297));
+  --slp-consent-deep: var(--slp-consent-cover-deep, oklch(0.235 0.08 297));
+  --slp-consent-radius: calc(var(--radius-lg) + var(--radius-md));
+  --slp-consent-padding: clamp(18px, 5vw, 32px);
+  --slp-consent-ink-muted: rgba(255, 255, 255, 0.78);
+
+  &::before,
+  &::after,
+  > .sl-modal-container {
+    border-radius: var(--slp-consent-radius);
+  }
+
+  /* Keep the tint on its own layer, as the Settings panel does, so the plate
+     can keep sampling the page while the gradient fades and scales. */
+  &::before {
+    background-color: color-mix(in oklab, var(--slp-consent-deep) 53%, rgba(20, 17, 29, 0.58));
+    backdrop-filter: blur(24px) saturate(1.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.23),
+      inset 0 0 0 1px var(--hairline-strong),
+      0 16px 40px -8px rgba(8, 10, 18, 0.46),
+      0 4px 12px -2px rgba(8, 10, 18, 0.25);
+    transition:
+      transform 0.22s var(--ease-out),
+      background-color 0.22s var(--ease-out),
+      box-shadow 0.22s var(--ease-out),
+      backdrop-filter 0.22s var(--ease-out);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 0%, color-mix(in oklab, var(--slp-consent-accent) 44%, transparent), transparent 67%),
+      linear-gradient(163deg, rgba(255, 255, 255, 0.075), transparent 55%);
+    transition: opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out);
+  }
+
+  > .sl-modal-container {
+    width: min(30rem, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    will-change: auto;
+  }
+
+  .sl-modal-header {
+    position: relative;
+    display: grid;
+    justify-content: center;
+    justify-items: center;
+    gap: 0;
+    border: 0;
+    padding: 28px var(--slp-consent-padding) 0;
+    text-align: center;
+  }
+
+  .sl-modal-header h1 {
+    max-width: 100%;
+    margin: 10px 0 0;
+    font-size: clamp(1.3rem, 3.4vw, 1.68rem) !important;
+    font-weight: var(--w-bold);
+    line-height: var(--text-title-line);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    outline: none;
+  }
+
+  .slp-consent-logo {
+    width: 62px;
+    height: 62px;
+  }
+
+  .slp-consent-tagline {
+    margin: 6px 0 0;
+    color: var(--slp-consent-ink-muted);
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-line);
+    text-wrap: balance;
+  }
+
+  .sl-modal-close-btn {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--space-3);
+    background: var(--accent-tint-bg);
+  }
+
+  .sl-modal-main-section {
+    overflow: visible;
+    padding: var(--space-5) var(--slp-consent-padding) var(--space-5);
+    transform: none;
+    will-change: auto;
+  }
+
+  .slp-consent-content {
+    display: grid;
+    gap: var(--space-4);
+    overflow-wrap: anywhere;
+  }
+
+  .slp-consent-features {
+    display: grid;
+    gap: var(--space-2);
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-line);
+  }
+
+  .slp-consent-features li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .slp-consent-features li::before {
+    content: "";
+    flex: 0 0 0.34rem;
+    height: 0.34rem;
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklab, var(--slp-consent-accent) 28%, white);
+    align-self: start;
+    margin-block-start: 0.46em;
+  }
+
+  .slp-consent-disclosure {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    color: var(--slp-consent-ink-muted);
+    font-size: var(--text-body-size);
+    line-height: 1.55;
+  }
+
+  .slp-consent-actions {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .slp-consent-actions button {
+    min-height: var(--tap-min-primary);
+    padding: var(--space-2) var(--space-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: var(--text-body-size);
+    font-weight: var(--w-medium);
+    line-height: var(--text-body-line);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-out);
+  }
+
+  .slp-consent-actions .slp-consent-primary {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.34), transparent),
+      color-mix(in oklab, var(--slp-consent-accent) 21%, white);
+    box-shadow: var(--liquid-edge);
+    color: var(--accent-on-fill);
+    font-weight: var(--w-semibold);
+  }
+
+  @media (hover: hover) {
+    .slp-consent-actions button:hover {
+      background-color: var(--accent-tint-bg-hover);
+    }
+
+    .slp-consent-actions .slp-consent-primary:hover {
+      background-color: color-mix(in oklab, var(--slp-consent-accent) 10%, white);
+    }
+  }
+
+  .slp-consent-actions button:active {
+    scale: 0.97;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--color-text-primary);
+    outline-offset: 3px;
+  }
+}
+
+sl-generic-modal.SpicyLyricsModal .sl-modal-overlay-animated:not(.Active) .sl-modal.slmodal-upstreamConsent {
+  &::before {
+    background-color: transparent;
+    backdrop-filter: blur(0px) saturate(1);
+  }
+
+  &::after {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (max-height: 560px) {
+  sl-generic-modal.SpicyLyricsModal .slmodal-upstreamConsent {
+    .sl-modal-header { padding-top: var(--space-5); }
+    .slp-consent-logo { width: 48px; height: 48px; }
+    .sl-modal-main-section { padding-block: var(--space-4); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  sl-generic-modal.SpicyLyricsModal .sl-modal-overlay.sl-modal-overlay-animated:has(> .slmodal-upstreamConsent),
+  sl-generic-modal.SpicyLyricsModal .sl-modal.slmodal-upstreamConsent {
+    transition: none !important;
+
+    &::before,
+    &::after,
+    > .sl-modal-container,
+    > .sl-modal-container > *,
+    button {
+      transition: none !important;
+      transform: none !important;
+      scale: 1 !important;
+    }
+  }
+}
